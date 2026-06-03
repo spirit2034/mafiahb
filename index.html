@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>BAR // DELL</title>
+<title>DELL BAR</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Special+Elite&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <style>
@@ -13,21 +13,23 @@
   --f-title:'Cinzel',serif;--f-body:'Cormorant Garamond',serif;--f-text:'EB Garamond',serif;
   --f-dossier:'Special Elite',serif;
 }
-html,body{height:100%;overflow:hidden;background:#000;color:var(--cream);font-family:var(--f-body);}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--cream);font-family:var(--f-body);-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
 #scene{position:fixed;inset:0;}
 @keyframes sceneIn{from{opacity:0}to{opacity:1}}
 #scene{animation:sceneIn 1.8s ease forwards;}
-#bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;}
+#bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:1;cursor:pointer;}
 #vignette{position:absolute;inset:0;pointer-events:none;z-index:2;
   background:radial-gradient(ellipse 90% 80% at 50% 42%,transparent 30%,rgba(0,0,0,.75) 100%);}
-#counter-shadow{position:absolute;bottom:0;left:0;right:0;height:22%;z-index:3;
+#counter-shadow{position:absolute;bottom:0;left:0;right:0;height:22%;z-index:3;pointer-events:none;
   background:linear-gradient(180deg,transparent 0%,rgba(4,2,1,.98) 55%,#020100 100%);}
 #dell{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);
-  height:560px;z-index:4;pointer-events:none;}
+  height:560px;z-index:4;pointer-events:none;cursor:pointer;}
 @keyframes breathe{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-5px)}}
 #dell{animation:breathe 4.5s ease-in-out infinite;}
 .d-sprite{position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-  height:100%;width:auto;mix-blend-mode:lighten;opacity:0;}
+  height:100%;width:auto;mix-blend-mode:lighten;opacity:0;pointer-events:none;}
+/* active sprite catches clicks only on non-transparent pixels */
+.d-sprite.active-hit{pointer-events:visiblePainted;cursor:pointer;}
 #sp-idle{opacity:1;z-index:2;}
 #sp-talk{z-index:1;}
 #sp-pour{z-index:1;}
@@ -115,125 +117,178 @@ html,body{height:100%;overflow:hidden;background:#000;color:var(--cream);font-fa
 /* ── DOSSIER ── */
 #dossier-view{
   position:fixed;inset:0;z-index:200;
-  background:rgba(4,2,2,.92);
+  background:rgba(1,0,1,.97);
   display:none;align-items:center;justify-content:center;
-  backdrop-filter:blur(4px);
+  backdrop-filter:blur(10px);
+  padding:16px;
 }
 #dossier-view.show{display:flex;}
 
-/* A4 = 210×297mm → ratio 1:1.414 */
-#dossier-card{
-  width:min(680px,92vw);
-  /* A4 aspect enforced via padding trick */
-  background:#e8dfc6;
-  color:#1a1208;
-  position:relative;
-  font-family:var(--f-dossier);
-  overflow-y:auto;
-  max-height:92vh;
-  /* paper feel */
-  box-shadow:
-    0 0 0 1px rgba(100,70,20,.5),
-    0 2px 0 1px rgba(100,70,20,.2),
-    6px 8px 0 rgba(100,70,20,.12),
-    20px 24px 80px rgba(0,0,0,.98),
-    0 0 120px rgba(0,0,0,.7);
-}
-#dossier-card::-webkit-scrollbar{width:5px;}
-#dossier-card::-webkit-scrollbar-thumb{background:rgba(100,70,20,.22);}
-
-/* paper texture layers */
-#dossier-card::before{
-  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  background:
-    repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(100,70,20,.025) 28px,rgba(100,70,20,.025) 29px),
-    repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(0,0,0,.04) 31px,rgba(0,0,0,.04) 32px),
-    radial-gradient(ellipse 100% 50% at 8% 5%,rgba(220,180,80,.18) 0%,transparent 60%),
-    radial-gradient(ellipse 60% 40% at 95% 95%,rgba(160,110,30,.14) 0%,transparent 55%),
-    radial-gradient(ellipse 40% 60% at 50% 50%,rgba(0,0,0,.025) 0%,transparent 70%);
-}
-/* watermark */
-#dossier-card::after{
-  content:'ЛИЧНОЕ ДЕЛО';
-  position:absolute;top:50%;left:50%;
-  transform:translate(-50%,-50%) rotate(-28deg);
-  font-family:var(--f-title);font-size:64px;letter-spacing:10px;
-  color:rgba(140,90,30,.055);pointer-events:none;z-index:0;white-space:nowrap;
-}
-
-/* ── HEADER BAND ── */
-#dc-topband{
-  position:relative;z-index:1;
-  background:linear-gradient(135deg,#2a1a08 0%,#3d2510 40%,#2a1a08 100%);
-  padding:22px 32px 18px;
-  border-bottom:3px solid rgba(180,130,40,.5);
-  display:flex;align-items:flex-start;justify-content:space-between;
-  gap:16px;
-}
-#dc-topband-left{flex:1;}
-#dc-org{font-family:var(--f-title);font-size:7px;letter-spacing:6px;color:rgba(201,168,76,.55);margin-bottom:6px;}
-#dc-name{font-size:32px;font-family:var(--f-title);color:#f0e0b0;letter-spacing:2px;line-height:1.1;margin-bottom:4px;}
-#dc-cat{
-  display:inline-block;
-  font-size:8.5px;letter-spacing:3px;color:rgba(201,168,76,.7);font-family:var(--f-title);
-  border:1px solid rgba(201,168,76,.3);padding:3px 10px;margin-top:4px;
-  background:rgba(201,168,76,.07);
-}
-#dc-stamp{
-  width:82px;height:82px;flex-shrink:0;
-  border:3px solid rgba(180,30,30,.75);border-radius:50%;
+/* ── FOLDER COVER (анимация открытия) — A4 PORTRAIT ── */
+#dos-cover{
+  position:absolute;inset:0;
   display:flex;align-items:center;justify-content:center;
-  text-align:center;
-  font-family:var(--f-title);font-size:7px;letter-spacing:1.2px;
-  color:rgba(180,30,30,.75);
-  transform:rotate(-11deg);line-height:1.5;padding:10px;
-  box-shadow:0 0 0 1px rgba(180,30,30,.15) inset,0 0 12px rgba(180,30,30,.1);
-  text-transform:uppercase;
+  z-index:10;pointer-events:none;
+  opacity:0;transition:opacity .25s;
 }
+#dos-cover.show{opacity:1;pointer-events:auto;}
 
-/* ── META ROW ── */
-#dc-meta{
-  position:relative;z-index:1;
-  display:flex;border-bottom:1px solid rgba(0,0,0,.12);
-  background:rgba(0,0,0,.04);
+/* A4 portrait: ratio 210:297 ≈ 1:1.414 */
+#dos-cover-folder{
+  position:relative;
+  /* fit height to viewport, maintain A4 ratio */
+  height:min(88vh,calc(88vw * 1.414));
+  width:min(calc(88vh / 1.414), 88vw);
+  background:linear-gradient(170deg,#d8bc82 0%,#ccaa60 25%,#b89040 55%,#c8a858 80%,#c0a050 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,235,160,.1),
+    inset -3px -4px 12px rgba(0,0,0,.3),
+    5px 8px 0 rgba(75,50,5,.45),
+    12px 18px 0 rgba(75,50,5,.18),
+    0 60px 160px rgba(0,0,0,.95);
+  overflow:hidden;
 }
-.dc-meta-cell{
-  flex:1;padding:8px 16px;border-right:1px solid rgba(0,0,0,.08);
-  display:flex;flex-direction:column;gap:2px;
+/* aged paper texture */
+#dos-cover-folder::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 45% at 18% 12%,rgba(255,245,190,.2) 0%,transparent 55%),
+    radial-gradient(ellipse 55% 35% at 82% 88%,rgba(70,40,0,.3) 0%,transparent 50%),
+    radial-gradient(circle 100px at 15% 78%,rgba(90,55,0,.16) 0%,transparent 55%),
+    radial-gradient(circle 60px at 72% 18%,rgba(170,120,15,.13) 0%,transparent 50%),
+    radial-gradient(circle 40px at 30% 55%,rgba(100,65,0,.07) 0%,transparent 60%);
 }
-.dc-meta-cell:last-child{border-right:none;}
-.dc-mc-label{font-family:var(--f-title);font-size:7px;letter-spacing:3px;color:rgba(0,0,0,.35);}
-.dc-mc-val{font-family:var(--f-dossier);font-size:12px;color:#2a1808;}
-
-/* ── BODY ── */
-#dc-body{padding:24px 36px 28px;position:relative;z-index:1;min-height:200px;}
-.dc-blk{position:absolute;}
-.dc-blk-text{font-size:15.5px;line-height:1.92;color:#1a1208;padding:4px 0;}
-.dc-blk img{border:1px solid rgba(0,0,0,.22);box-shadow:2px 3px 10px rgba(0,0,0,.18);}
-
-/* ── FOOTER ── */
-#dc-footer{
-  position:relative;z-index:1;
-  padding:12px 32px;
-  border-top:2px solid rgba(0,0,0,.1);
-  display:flex;justify-content:space-between;align-items:center;
-  background:linear-gradient(0deg,rgba(0,0,0,.05) 0%,transparent 100%);
+/* left binding */
+#dos-cover-folder::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:28px;
+  background:linear-gradient(90deg,rgba(70,42,3,.5) 0%,rgba(70,42,3,.18) 65%,transparent 100%);
+  border-right:2px solid rgba(90,58,8,.28);
 }
-#dc-footer-left{display:flex;flex-direction:column;gap:3px;}
-#dc-date{font-family:var(--f-title);font-size:8px;letter-spacing:2px;color:rgba(0,0,0,.3);}
-#dc-barcode{font-family:'Courier New',monospace;font-size:9px;letter-spacing:3px;color:rgba(0,0,0,.18);}
-#dc-close{
-  cursor:pointer;color:rgba(0,0,0,.4);font-family:var(--f-title);font-size:8.5px;letter-spacing:3px;
-  border:1px solid rgba(0,0,0,.22);padding:7px 18px;transition:all .2s;
-  background:transparent;
+/* paper clip */
+#dos-cover-clip{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  width:24px;height:28px;
+  background:linear-gradient(170deg,#c8c8d0 0%,#909098 45%,#a8a8b8 100%);
+  clip-path:polygon(22% 0%,78% 0%,82% 42%,68% 42%,68% 100%,32% 100%,32% 42%,18% 42%);
+  box-shadow:1px 2px 5px rgba(0,0,0,.55);
+  z-index:3;
 }
-#dc-close:hover{color:#1a1208;border-color:rgba(0,0,0,.55);background:rgba(0,0,0,.06);}
-
-@keyframes dossierIn{
-  from{opacity:0;transform:translateY(20px) rotate(-.3deg) scale(.97)}
+#dos-cover-ref{
+  position:absolute;top:16px;left:42px;
+  font-family:'Courier New',monospace;font-size:12px;color:rgba(30,15,0,.4);
+  letter-spacing:3px;
+}
+#dos-cover-stamp{
+  position:absolute;top:22px;right:22px;
+  border:2.5px solid rgba(175,28,28,.78);
+  padding:5px 12px;
+  font-family:var(--f-title);font-size:11px;letter-spacing:3px;
+  color:rgba(175,28,28,.78);
+  transform:rotate(-5deg);
+  background:rgba(175,28,28,.03);
+}
+#dos-cover-sub{
+  position:absolute;bottom:28px;left:0;right:0;
+  font-family:var(--f-title);font-size:7px;letter-spacing:5px;
+  color:rgba(25,12,0,.35);text-align:center;
+}
+@keyframes coverIn{
+  from{opacity:0;transform:scale(.95) translateY(12px)}
   to{opacity:1;transform:none}
 }
-#dossier-card{animation:dossierIn .4s cubic-bezier(.22,.68,0,1.15) forwards;}
+#dos-cover-folder{animation:coverIn .38s cubic-bezier(.22,.68,0,1.1) forwards;}
+@keyframes coverOut{
+  to{opacity:0;transform:scale(.97) translateY(-10px)}
+}
+#dos-cover.hiding #dos-cover-folder{animation:coverOut .28s ease forwards;}
+
+/* ── DOSSIER — pure white A4 sheet + outside controls ── */
+#dossier-card-wrap{
+  position:relative;
+  height:min(88vh,calc(88vw * 1.414));
+  width:min(calc(88vh / 1.414),88vw);
+  flex-shrink:0;
+  opacity:0;transition:opacity .35s ease;
+}
+#dossier-card-wrap.show{opacity:1;}
+
+/* controls float outside the sheet, top-right */
+#dc-controls{
+  position:absolute;
+  top:0;right:-50px;
+  display:flex;flex-direction:column;gap:6px;
+  z-index:10;
+}
+#dc-music-btn{
+  cursor:pointer;
+  width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+  background:rgba(6,3,4,.88);
+  border:1px solid rgba(201,168,76,.22);
+  color:rgba(201,168,76,.45);
+  transition:all .16s;
+}
+#dc-music-btn:hover{background:rgba(201,168,76,.1);color:var(--gold);}
+#dc-music-btn.playing{color:var(--gold);border-color:rgba(201,168,76,.65);}
+#dc-close{
+  cursor:pointer;
+  width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;line-height:1;
+  background:rgba(6,3,4,.88);
+  border:1px solid rgba(255,255,255,.09);
+  color:rgba(240,232,216,.25);
+  transition:all .16s;
+}
+#dc-close:hover{color:rgba(240,160,160,.8);border-color:rgba(200,60,60,.3);background:rgba(200,40,40,.1);}
+
+#dossier-card{
+  width:100%;height:100%;
+  background:#fff;
+  position:relative;
+  overflow-y:auto;
+  box-shadow:
+    3px 5px 0 rgba(60,40,5,.22),
+    10px 14px 0 rgba(60,40,5,.09),
+    0 50px 140px rgba(0,0,0,.97),
+    0 0 220px rgba(0,0,0,.5);
+}
+#dossier-card::-webkit-scrollbar{width:3px;}
+#dossier-card::-webkit-scrollbar-thumb{background:rgba(0,0,0,.08);}
+
+/* body — just white space, blocks go here */
+#dc-body{
+  width:100%;height:100%;
+  position:relative;
+  min-height:100%;
+  padding:32px 40px;
+}
+.dc-blk{position:absolute;}
+.dc-blk-text{font-size:14.5px;line-height:1.9;color:#1a1208;font-family:var(--f-dossier);}
+.dc-blk img{border:1px solid rgba(0,0,0,.12);box-shadow:2px 3px 8px rgba(0,0,0,.1);}
+
+/* cover name — improved */
+#dos-cover-name{
+  position:absolute;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  width:72%;text-align:center;
+  font-family:var(--f-title);
+  font-size:clamp(14px,3.2vh,30px);
+  color:#140d00;
+  letter-spacing:8px;
+  line-height:1.5;
+  text-transform:uppercase;
+  padding:18px 0;
+  border-top:2px solid rgba(20,12,0,.15);
+  border-bottom:2px solid rgba(20,12,0,.15);
+}
+
+@keyframes dossierIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+#dossier-card{animation:dossierIn .28s ease forwards;}
 /* EDITOR */
 #editor{position:fixed;inset:0;z-index:300;background:rgba(4,2,2,.88);display:none;flex-direction:column;backdrop-filter:blur(4px);}
 #editor.show{display:flex;}
@@ -251,13 +306,25 @@ select.esel{background:#050203;border:1px solid rgba(201,168,76,.16);color:rgba(
 select.esel:focus{border-color:var(--gold);}
 #ed-ms{font-size:10px;color:var(--gold);font-family:var(--f-title);letter-spacing:1px;}
 #ed-main{display:flex;flex:1;min-height:0;overflow:hidden;}
-#ed-cw{flex:1;overflow:auto;background:transparent;position:relative;}
+#ed-cw{flex:1;overflow:auto;background:rgba(1,0,1,.92);position:relative;display:flex;align-items:flex-start;justify-content:center;padding:20px;}
 #ed-cv{
-  position:relative;min-height:500px;min-width:680px;
-  background:#e8dfc6;
+  position:relative;
+  /* same A4 portrait as viewer — fixed width, height grows with content */
+  width:min(min(calc(80vh / 1.414),80vw),560px);
+  min-height:calc(min(min(calc(80vh / 1.414),80vw),560px) * 1.414);
+  flex-shrink:0;
+  background:#f8f4ec;
   background-image:
-    repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(100,70,20,.02) 28px,rgba(100,70,20,.02) 29px),
-    repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(0,0,0,.045) 31px,rgba(0,0,0,.045) 32px);
+    repeating-linear-gradient(0deg,transparent,transparent 26px,rgba(100,130,210,.09) 26px,rgba(100,130,210,.09) 27px);
+  box-shadow:3px 5px 0 rgba(70,48,8,.28),8px 12px 0 rgba(70,48,8,.1),0 40px 100px rgba(0,0,0,.85);
+  /* red margin line same as dossier */
+  border-left:1px solid transparent;
+  position:relative;
+}
+/* margin rule */
+#ed-cv::before{
+  content:'';position:absolute;left:52px;top:0;bottom:0;width:1px;
+  background:rgba(200,80,80,.18);pointer-events:none;z-index:0;
 }
 #ed-side{width:300px;border-left:1px solid rgba(201,168,76,.08);display:flex;flex-direction:column;overflow-y:auto;background:rgba(3,1,2,.92);z-index:2;}
 #ed-ac{padding:9px 16px;border-top:1px solid rgba(201,168,76,.07);display:flex;gap:7px;background:rgba(6,3,4,.97);}
@@ -352,13 +419,185 @@ select.esel:focus{border-color:var(--gold);}
 #sg-score{font-family:var(--f-title);font-size:9px;letter-spacing:3px;color:rgba(201,168,76,.5);}
 #sg-close{font-family:var(--f-title);font-size:9px;letter-spacing:2px;cursor:pointer;color:rgba(240,232,216,.3);border:1px solid rgba(255,255,255,.07);padding:5px 12px;background:rgba(3,1,2,.8);transition:all .14s;}
 #sg-close:hover{color:var(--cream);}
+/* ── CATALOG BUTTON ── */
+#catalog-btn{
+  position:fixed;top:16px;right:16px;z-index:50;
+  width:40px;height:40px;
+  background:rgba(6,3,4,.88);
+  border:1px solid rgba(201,168,76,.22);
+  cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:all .18s;
+}
+#catalog-btn:hover{background:rgba(201,168,76,.09);border-color:rgba(201,168,76,.45);}
+#catalog-btn span{display:block;width:16px;height:1.5px;background:var(--gold);transition:background .18s;}
+
+/* ── CATALOG PANEL ── */
+#catalog-panel{
+  position:fixed;inset:0;z-index:150;
+  background:rgba(2,1,2,.97);
+  display:none;flex-direction:column;
+  backdrop-filter:blur(6px);
+}
+#catalog-panel.show{display:flex;}
+#cp-hd{
+  padding:16px 28px;
+  border-bottom:1px solid rgba(201,168,76,.12);
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,3,4,.98);
+  flex-shrink:0;
+}
+#cp-title{font-family:var(--f-title);font-size:11px;letter-spacing:5px;color:var(--gold);}
+#cp-x{cursor:pointer;color:rgba(240,232,216,.28);font-size:18px;transition:color .18s;}
+#cp-x:hover{color:var(--cream);}
+#cp-tabs{
+  display:flex;gap:0;border-bottom:1px solid rgba(201,168,76,.1);
+  background:rgba(4,2,3,.9);flex-shrink:0;overflow-x:auto;
+}
+.cp-tab{
+  padding:11px 22px;font-family:var(--f-title);font-size:8.5px;letter-spacing:3px;
+  color:rgba(240,232,216,.28);cursor:pointer;transition:all .16s;
+  border-bottom:2px solid transparent;white-space:nowrap;border-right:1px solid rgba(201,168,76,.06);
+}
+.cp-tab:hover{color:rgba(240,232,216,.7);background:rgba(201,168,76,.04);}
+.cp-tab.on{color:var(--gold);border-bottom-color:var(--gold);background:rgba(201,168,76,.05);}
+#cp-body{
+  flex:1;overflow-y:auto;padding:20px 28px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:12px;align-content:start;
+}
+.cp-card{
+  border:1px solid rgba(201,168,76,.12);
+  padding:14px 18px;
+  cursor:pointer;transition:all .16s;
+  background:rgba(10,5,6,.6);
+  display:flex;flex-direction:column;gap:6px;
+}
+.cp-card:hover{border-color:rgba(201,168,76,.38);background:rgba(201,168,76,.04);}
+.cp-card-name{font-family:var(--f-title);font-size:13px;color:var(--cream);letter-spacing:.5px;}
+.cp-card-cat{font-family:var(--f-title);font-size:7.5px;letter-spacing:3px;color:rgba(201,168,76,.45);}
+.cp-card-btns{display:flex;gap:6px;margin-top:4px;}
+.cp-cb{
+  flex:1;padding:5px 8px;font-family:var(--f-title);font-size:8px;letter-spacing:1.5px;
+  cursor:pointer;border:1px solid;background:transparent;transition:all .14s;
+}
+.cp-cb.v{color:rgba(201,168,76,.7);border-color:rgba(201,168,76,.22);}
+.cp-cb.v:hover{background:rgba(201,168,76,.09);color:var(--gold);}
+.cp-cb.e{color:rgba(200,220,215,.5);border-color:rgba(200,220,215,.15);}
+.cp-cb.e:hover{background:rgba(200,220,215,.07);color:var(--cream);}
+.cp-cb.d{color:rgba(200,60,60,.5);border-color:rgba(200,60,60,.18);}
+.cp-cb.d:hover{background:rgba(200,60,60,.09);color:#e07070;}
+#cp-empty{font-family:var(--f-text);font-style:italic;font-size:15px;color:rgba(240,232,216,.2);padding:40px 0;}
+
+/* catalog auth bar */
+#cp-auth{
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+  padding:0 28px 0 0;
+}
+#cp-auth-form{display:flex;align-items:center;gap:6px;}
+#cp-auth-form input{
+  background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.16);
+  color:var(--cream);font-family:var(--f-text);font-size:12px;
+  padding:5px 9px;outline:none;width:130px;transition:border-color .16s;
+}
+#cp-auth-form input[type="password"]{width:100px;}
+#cp-auth-form input:focus{border-color:rgba(201,168,76,.5);}
+#cp-auth-form input::placeholder{color:rgba(240,232,216,.2);}
+.cp-auth-btn{
+  padding:5px 12px;font-family:var(--f-title);font-size:8px;letter-spacing:2px;
+  cursor:pointer;border:1px solid rgba(201,168,76,.25);background:transparent;
+  color:rgba(201,168,76,.7);transition:all .14s;white-space:nowrap;
+}
+.cp-auth-btn:hover{background:rgba(201,168,76,.08);color:var(--gold);}
+.cp-auth-btn.out{color:rgba(240,232,216,.25);border-color:rgba(255,255,255,.08);}
+.cp-auth-btn.out:hover{color:var(--cream);}
+#cp-auth-err{font-family:var(--f-title);font-size:8px;letter-spacing:1px;color:#cc4444;}
+#cp-auth-user{font-family:var(--f-title);font-size:8px;letter-spacing:2px;color:rgba(201,168,76,.5);}
+
 ::-webkit-scrollbar{width:4px;}
 ::-webkit-scrollbar-thumb{background:rgba(201,168,76,.16);}
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  /* Dell — smaller, fits in viewport */
+  #dell{height:min(45vh,320px);bottom:140px;}
+  #bg-img{object-position:center 30%;}
+  #glass-wrap{height:70px;left:calc(50% + 50px);}
+
+  /* Dialog */
+  #dialog-inner{padding:16px 18px 10px;}
+  #dialog-text{font-size:18px;min-height:48px;line-height:1.6;}
+  #dialog-name{font-size:9px;margin-bottom:8px;}
+  #dialog-continue{font-size:10px;padding:5px 12px;margin-top:10px;}
+
+  /* Choices */
+  #choices-inner{padding:14px 16px 6px;gap:5px;}
+  .choice{font-size:16px;padding:10px 14px;}
+  .choice:hover{padding-left:18px;}
+
+  /* Music bar */
+  #mc{bottom:10px;left:10px;padding:5px 10px;gap:6px;}
+  #mc-label{display:none;}
+  #mc-vol{width:50px;}
+
+  /* Catalog button */
+  #catalog-btn{top:10px;right:10px;width:36px;height:36px;}
+
+  /* Catalog panel header — stack auth below title */
+  #cp-hd{flex-wrap:wrap;gap:8px;padding:12px 14px;}
+  #cp-auth{width:100%;order:3;flex-wrap:wrap;gap:6px;}
+  #cp-auth-form{flex-wrap:wrap;}
+  #cp-auth-form input{width:100%;font-size:14px;padding:7px 10px;}
+  #cp-auth-form input[type="password"]{width:100%;}
+  #cp-tabs .cp-tab{padding:9px 14px;font-size:7.5px;letter-spacing:2px;}
+  #cp-body{padding:12px 14px;grid-template-columns:1fr;}
+
+  /* Dossier — full screen, controls inside */
+  #dossier-view{padding:0;}
+  #dossier-card-wrap{
+    width:100vw;height:100dvh;
+  }
+  #dossier-card{border-radius:0;}
+  #dc-controls{
+    position:fixed;bottom:16px;right:16px;top:auto;
+    flex-direction:row;gap:8px;
+  }
+
+  /* Cover — full screen portrait */
+  #dos-cover-folder{
+    width:100vw;height:100dvh;
+    box-shadow:none;
+  }
+  #dos-cover-name{font-size:clamp(18px,7vw,32px);}
+
+  /* Admin panel sidebar — collapse to top tabs */
+  #ap-body{flex-direction:column;}
+  #ap-sb{width:100%;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid rgba(201,168,76,.08);padding:6px 8px;overflow-x:auto;overflow-y:visible;gap:0;}
+  .ap-cat{padding:6px 12px;font-size:8px;}
+  #ap-list{padding:10px 12px;}
+  .ap-ibtns{flex-wrap:wrap;gap:3px;}
+
+  /* Editor — hide side panel, full canvas */
+  #ed-side{display:none;}
+  #ed-cw{padding:12px;}
+  #ed-cv{width:100%;}
+  #ed-hd{flex-wrap:wrap;gap:8px;}
+  #ed-name{width:100%;}
+  #ed-tb{gap:3px;padding:5px 10px;}
+  .etb{padding:4px 7px;font-size:8px;}
+
+  /* Shell game — scale down to fit */
+  #sg-cups{width:280px;height:130px;}
+  .sg-cup-wrap{width:65px;}
+  .sg-cup{width:65px;height:90px;}
+  #sg-ui-row{flex-wrap:wrap;gap:8px;justify-content:center;}
+  #sg-score{font-size:8px;width:100%;text-align:center;}
+}
 </style>
 </head>
 <body>
 <div id="scene">
-  <img id="bg-img" src="bg.png" alt="">
+  <img id="bg-img" src="bg.png" alt="" onclick="clickBg()" style="cursor:pointer;">
   <div id="vignette"></div>
   <div id="dell">
     <!-- sp-talk = наливает и говорит; sp-pour = просто разговаривает у стойки -->
@@ -426,6 +665,31 @@ select.esel:focus{border-color:var(--gold);}
   </div>
 </div>
 
+<!-- Catalog button (always visible top-right) -->
+<div id="catalog-btn" onclick="openCatalog()" title="Каталог">
+  <span></span><span></span><span></span>
+</div>
+
+<!-- Catalog panel -->
+<div id="catalog-panel">
+  <div id="cp-hd">
+    <span id="cp-title">// КАТАЛОГ</span>
+    <div id="cp-auth">
+      <span id="cp-auth-err"></span>
+      <div id="cp-auth-user" style="display:none"></div>
+      <div id="cp-auth-form">
+        <input type="email" id="cp-em" placeholder="e-mail" autocomplete="username">
+        <input type="password" id="cp-pw" placeholder="пароль" autocomplete="current-password">
+        <button class="cp-auth-btn" onclick="cpLogin()">ВОЙТИ</button>
+      </div>
+      <button class="cp-auth-btn out" id="cp-out-btn" style="display:none" onclick="cpLogout()">ВЫЙТИ</button>
+    </div>
+    <span id="cp-x" onclick="closeCatalog()">✕</span>
+  </div>
+  <div id="cp-tabs"></div>
+  <div id="cp-body"></div>
+</div>
+
 <!-- Music -->
 <div id="mc">
   <span id="mc-btn" onclick="toggleMusic()">▶</span>
@@ -441,28 +705,24 @@ select.esel:focus{border-color:var(--gold);}
 
 <!-- Dossier viewer -->
 <div id="dossier-view">
-  <div id="dossier-card">
-    <div id="dc-topband">
-      <div id="dc-topband-left">
-        <div id="dc-org">ЛИЧНОЕ ДЕЛО // АДМИНИСТРАЦИЯ</div>
-        <div id="dc-name"></div>
-        <div id="dc-cat"></div>
-      </div>
-      <div id="dc-stamp">КОНФИ<br>ДЕН<br>ЦИАЛЬНО</div>
+  <!-- Folder cover shown first -->
+  <div id="dos-cover">
+    <div id="dos-cover-folder">
+      <div id="dos-cover-clip"></div>
+      <div id="dos-cover-ref"></div>
+      <div id="dos-cover-stamp">CONFIDENTIAL</div>
+      <div id="dos-cover-name"></div>
+      <div id="dos-cover-sub">ЛИЧНОЕ ДЕЛО</div>
     </div>
-    <div id="dc-meta">
-      <div class="dc-meta-cell"><div class="dc-mc-label">КАТЕГОРИЯ</div><div class="dc-mc-val" id="dc-meta-cat">—</div></div>
-      <div class="dc-meta-cell"><div class="dc-mc-label">ИДЕНТИФИКАТОР</div><div class="dc-mc-val" id="dc-meta-id">—</div></div>
-      <div class="dc-meta-cell"><div class="dc-mc-label">СТАТУС</div><div class="dc-mc-val" id="dc-meta-status">АКТИВНЫЙ</div></div>
-      <div class="dc-meta-cell"><div class="dc-mc-label">ГРИФ</div><div class="dc-mc-val" style="color:#8b1a1a;font-weight:bold">ДСП</div></div>
+  </div>
+  <!-- Actual content card -->
+  <div id="dossier-card-wrap">
+    <div id="dc-controls">
+      <div id="dc-music-btn" title="Музыка" onclick="toggleDosMusic()">♪</div>
+      <div id="dc-close" onclick="closeDossier()">✕</div>
     </div>
-    <div id="dc-body"></div>
-    <div id="dc-footer">
-      <div id="dc-footer-left">
-        <span id="dc-date"></span>
-        <span id="dc-barcode"></span>
-      </div>
-      <span id="dc-close" onclick="closeDossier()">ЗАКРЫТЬ</span>
+    <div id="dossier-card">
+      <div id="dc-body"></div>
     </div>
   </div>
 </div>
@@ -497,13 +757,15 @@ select.esel:focus{border-color:var(--gold);}
   <div id="ed-main">
     <div id="ed-cw">
       <!-- mini dossier header shown in editor -->
-      <div id="ed-dos-header" style="background:linear-gradient(135deg,#2a1a08,#3d2510 40%,#2a1a08);padding:16px 24px 14px;border-bottom:3px solid rgba(180,130,40,.5);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div id="ed-dos-header" style="background:linear-gradient(135deg,#1a1005 0%,#291708 40%,#1e1206 100%);padding:18px 28px 14px 56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative;z-index:1;">
         <div>
-          <div style="font-family:var(--f-title);font-size:7px;letter-spacing:5px;color:rgba(201,168,76,.5);margin-bottom:4px;">РЕДАКТИРОВАНИЕ // ЛИЧНОЕ ДЕЛО</div>
-          <div id="ed-dos-name" style="font-size:22px;font-family:var(--f-title);color:#f0e0b0;letter-spacing:1px;"></div>
+          <div style="font-family:var(--f-title);font-size:7px;letter-spacing:6px;color:rgba(201,168,76,.38);margin-bottom:6px;">ЛИЧНОЕ ДЕЛО // АДМИНИСТРАЦИЯ</div>
+          <div id="ed-dos-name" style="font-size:22px;font-family:var(--f-title);color:#f0dca8;letter-spacing:3px;text-shadow:0 1px 4px rgba(0,0,0,.6);"></div>
         </div>
-        <div style="font-family:var(--f-title);font-size:7px;letter-spacing:2px;color:rgba(201,168,76,.3);border:1px solid rgba(201,168,76,.15);padding:4px 10px;">ЧЕРНОВИК</div>
+        <div style="font-family:var(--f-title);font-size:7px;letter-spacing:3px;color:rgba(201,168,76,.2);">ЧЕРНОВИК</div>
       </div>
+      <div style="height:5px;background:linear-gradient(180deg,rgba(155,110,25,.6) 0%,rgba(155,110,25,.6) 38%,transparent 38%,transparent 55%,rgba(155,110,25,.3) 55%,rgba(155,110,25,.3) 75%,transparent 75%);position:relative;z-index:1;"></div>
+      <div style="height:1px;background:rgba(0,0,0,.07);position:relative;z-index:1;"></div>
       <div id="ed-cv"></div>
     </div>
     <div id="ed-side">
@@ -530,6 +792,7 @@ select.esel:focus{border-color:var(--gold);}
 
 
 <audio id="bgm" loop src="jazz.mp3"></audio>
+<audio id="pagesnd" src="booksound.mp3" preload="auto"></audio>
 
 <script>
 /* ── SUPABASE ── */
@@ -544,7 +807,6 @@ async function loadDB(){
   return true;
 }
 loadDB();
-// Attempt silent session restore
 (async()=>{
   const{data:{session}}=await SB.auth.getSession();
   if(session){authUser=session.user.email;}
@@ -552,65 +814,57 @@ loadDB();
 
 /* ── MUSIC ── */
 const bgm=document.getElementById('bgm');
-bgm.loop=false; // manual loop for fade
+bgm.loop=false;
 let musicOn=false;
 let _targetVol=0.42;
 function _volFromSlider(){return parseFloat(document.getElementById('mc-vol').value);}
-// Fade in/out for looping
 bgm.addEventListener('timeupdate',()=>{
   if(!bgm.duration)return;
   const rem=bgm.duration-bgm.currentTime;
   const fadeT=2.2;
-  if(rem<fadeT&&rem>0){
-    bgm.volume=Math.max(0,_volFromSlider()*(rem/fadeT));
-  } else if(bgm.currentTime<fadeT){
-    bgm.volume=Math.min(_volFromSlider(),_volFromSlider()*(bgm.currentTime/fadeT));
-  } else {
-    bgm.volume=_volFromSlider();
-  }
+  if(rem<fadeT&&rem>0){bgm.volume=Math.max(0,_volFromSlider()*(rem/fadeT));}
+  else if(bgm.currentTime<fadeT){bgm.volume=Math.min(_volFromSlider(),_volFromSlider()*(bgm.currentTime/fadeT));}
+  else{bgm.volume=_volFromSlider();}
 });
 bgm.addEventListener('ended',()=>{bgm.currentTime=0;bgm.play().catch(()=>{});});
 function startMusic(){if(musicOn)return;bgm.volume=0;bgm.play().catch(()=>{});musicOn=true;document.getElementById('mc-btn').textContent='⏸';document.getElementById('mc').classList.add('show');}
 function toggleMusic(){if(bgm.paused){bgm.play();document.getElementById('mc-btn').textContent='⏸';}else{bgm.pause();document.getElementById('mc-btn').textContent='▶';}}
 
-/* ── SPRITES ──
-   sp-idle       = стоит за стойкой
-   sp-pour       = разговаривает (не наливает)  ← ИСПРАВЛЕНО
-   sp-talk       = наливает и говорит           ← ИСПРАВЛЕНО
-   sp-pour-silent= наливает молча
-   sp-dossier    = передаёт досье
-*/
+/* ── SPRITES ── */
 const _spriteMap={idle:'sp-idle',talk:'sp-pour',pour:'sp-talk','pour-silent':'sp-pour-silent',dossier:'sp-dossier'};
 let _curSprite='idle';
 let _spFadeTmr=null;
-
 function setSprite(s){
-  if(s===_curSprite)return;
-  const prevId=_spriteMap[_curSprite]||'sp-idle';
   const nextId=_spriteMap[s]||'sp-idle';
   _curSprite=s;
-  const pEl=document.getElementById(prevId);
-  const nEl=document.getElementById(nextId);
-  // 1. New sprite appears INSTANTLY on top — zero gap
-  nEl.style.transition='none';
-  nEl.style.opacity='1';
-  nEl.style.zIndex='3';
-  // 2. After one frame (paint guaranteed), fade old sprite out underneath
   clearTimeout(_spFadeTmr);
-  _spFadeTmr=setTimeout(()=>{
-    pEl.style.transition='opacity .35s ease';
-    pEl.style.opacity='0';
-    setTimeout(()=>{pEl.style.zIndex='1';nEl.style.zIndex='2';},360);
-  },16);
+  Object.values(_spriteMap).forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.style.transition='opacity .25s ease';
+    el.style.opacity='0';
+    el.style.zIndex='1';
+    el.classList.remove('active-hit');
+    el.onclick=null;
+  });
+  const active=document.getElementById(nextId);
+  if(active){
+    active.style.transition='none';
+    active.style.opacity='1';
+    active.style.zIndex='3';
+    active.classList.add('active-hit');
+    active.onclick=()=>clickDell();
+  }
 }
-
-// Init all sprites hidden, idle visible
 Object.values(_spriteMap).forEach(id=>{
   const el=document.getElementById(id);
   el.style.transition='none';el.style.opacity='0';el.style.zIndex='1';
 });
-document.getElementById('sp-idle').style.opacity='1';
-document.getElementById('sp-idle').style.zIndex='2';
+const _idleEl=document.getElementById('sp-idle');
+_idleEl.style.opacity='1';_idleEl.style.zIndex='2';
+_idleEl.classList.add('active-hit');_idleEl.onclick=()=>clickDell();
+
+function playPage(){const s=document.getElementById('pagesnd');if(!s)return;s.currentTime=0;s.play().catch(()=>{});}
 
 /* ── DIALOG ENGINE ── */
 let dQ=[],dI=0,dCb=null,dTmr=null;
@@ -637,31 +891,43 @@ function choose(opts){
 }
 
 /* ── RELATIONSHIP TRACKING ── */
-let rel={visits:0,drinks:0,talks:0,trust:0,gamesPlayed:0,gamesWon:0};
-function gainTrust(n){rel.trust=Math.min(10,rel.trust+n);}
+// trust 0-2: чужой | 3-5: знакомый | 6-8: свой | 9-10: близкий
+let rel={visits:0,drinks:0,talks:0,trust:0,gamesPlayed:0,gamesWon:0,gamesLost:0,
+         askedAboutSpirit:false,askedAboutPast:false,askedAboutProject:false};
+function gainTrust(n){rel.trust=Math.min(10,rel.trust+(n||1));}
+function tier(){return rel.trust>=9?3:rel.trust>=6?2:rel.trust>=3?1:0;}
+
+/* ── HELPERS ── */
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
 
 /* ── MAIN FLOW ── */
 setTimeout(()=>{
   rel.visits++;
-  const intro = rel.visits===1 ? [
-    '...','Давно не было посетителей.','Слишком тихо даже для меня.',
-  ] : rel.visits===2 ? [
-    'Снова здесь.','Хорошо.','Думал, что больше не придёшь.',
-  ] : rel.visits===3 ? [
-    'Начинаю привыкать.','Это опасно.','Для нас обоих.',
-  ] : [
-    rel.trust>=7?'Добро пожаловать домой.':'Снова ты.',
-  ];
+  let intro;
+  if(rel.visits===1){
+    intro=['...','Давно не было посетителей.','Слишком тихо даже для меня.'];
+  } else if(rel.visits===2){
+    intro=['Снова здесь.','...','Думал, что больше не придёшь.'];
+  } else if(rel.visits===3){
+    intro=['Начинаю привыкать.','Это опасно.','Для нас обоих.'];
+  } else if(rel.visits<=6){
+    intro=pick([
+      ['Ты снова здесь.', rel.trust>=5?'Хорошо.':'Хорошо.'],
+      ['Ещё один вечер.','Пожалуй, лучший способ его начать.'],
+      ['Пришёл.','Это уже становится привычкой.','Не жалуюсь.'],
+    ]);
+  } else {
+    intro=rel.trust>=8
+      ?['Добро пожаловать домой.','...','Хотя это не совсем точно.','Но близко.']
+      :['Снова ты.','Сколько уже раз?','Я потерял счёт.','Это хорошо.'];
+  }
   say(intro,()=>{
     if(rel.visits===1){
       startMusic();
-      say([
-        'Джаз — лучшее, что придумали люди. Всё остальное спорно.',
-        'Громкость можно убавить в нижнем левом углу, если мешает.',
-        'Меня зовут Делл.','Чем могу помочь?',
-      ],mainMenu);
+      say(['Джаз — лучшее, что придумали люди.','Всё остальное спорно.',
+           'Меня зовут Делл.','Чем могу помочь?'],mainMenu);
     } else {
-      startMusic(); mainMenu();
+      startMusic();mainMenu();
     }
   });
 },1200);
@@ -677,20 +943,55 @@ function mainMenu(){
   choose(opts);
 }
 
-/* ── POUR ── */
-const pourLines=[
-  [['Виски. Разумный выбор.','Лёд не спрашиваю — вижу сам.'],
-   ['Первый раз сюда?','Нет?','Значит, буду запоминать.']],
-  [['Снова виски. Начинаю запоминать тебя.'],
-   ['Второй раз. Это уже не случайность.']],
-  [['Привычка — это когда уже не думаешь.','Это хорошо или плохо — зависит от привычки.'],
-   ['Человек возвращается туда, где ему было хорошо.','Или туда, где ещё не было плохо.'],
-   ['Ты, наверное, думаешь, что я не замечаю.','Я замечаю всё.']],
+/* ═══════════════════════════════════════
+   POUR SYSTEM
+═══════════════════════════════════════ */
+const _pourPool=[
+  // tier 0 — чужой
+  [
+    ['Виски. Разумный выбор.','Лёд не предлагаю — вижу сам.','Первый раз?','Ничего страшного. Все здесь первый раз.','...Потом возвращаются.'],
+    ['Стакан чистый. Выпивка — тоже.','Больше гарантий здесь не даю.'],
+    ['Не спрашиваю, что привело.','Это не моё дело.','Пей.'],
+  ],
+  // tier 1 — знакомый
+  [
+    ['Второй раз — это уже не случайность.','Ещё не закономерность. Но близко.'],
+    ['Ты помнишь, что брал в прошлый раз?','Я помню.','У меня профессиональная память на первые заказы.'],
+    ['Пришёл снова.','Значит, первый раз тебя не разочаровал.','Или ты мазохист.','Оба варианта допустимы.'],
+    ['Человек возвращается туда, где ему было хорошо.','Или туда, где ещё не было плохо.'],
+  ],
+  // tier 2 — свой
+  [
+    ['Рад видеть.','Хотя я редко говорю это вслух.'],
+    ['Говорят, постоянство — добродетель.','Я бы сказал — привилегия.'],
+    ['Есть люди, которые приходят и уходят.','А есть те, кого ждёшь.','...Не буду уточнять, к какой категории ты относишься.'],
+    ['Привычка — это когда уже не думаешь.','Это может быть хорошо. Зависит от привычки.'],
+    ['Скоро можно будет не спрашивать.','Я уже знаю.'],
+  ],
+  // tier 3 — близкий
+  [
+    ['Твой стол. Твой стакан.','Здесь ничего не изменилось.','...Я рад.'],
+    ['Садись. Сейчас.','Не нужно объяснять.'],
+    ['Знаешь, что мне нравится в таких гостях?','Можно молчать, и это тоже будет разговор.'],
+    ['\"Двойной, без льда, без лишних слов.\"','...Скоро смогу не спрашивать.'],
+  ],
 ];
+
+const _drinkQuotes=[
+  ['...','Хорошее молчание — редкость.'],
+  ['Некоторые вещи лучше без слов.','Виски — одно из них.'],
+  ['...','Тебе идёт молчание.'],
+  ['Не всегда нужно говорить.','Иногда достаточно — быть.'],
+  ['Молчишь.','Правильно.','Сегодня нечего добавить.'],
+  ['...','Пей. Потом поговорим.'],
+  ['Шум снаружи. Тишина здесь.','Мне это нравится.'],
+  ['Хорошее виски не требует комментариев.','Так и люди — иногда.'],
+  ['...','Этот стакан — мой подарок.','Просто так.'],
+];
+
 function doPour(){
   rel.drinks++;
-  const pool=pourLines[Math.min(rel.drinks-1, pourLines.length-1)];
-  const lines=pool[Math.floor(Math.random()*pool.length)];
+  const lines=pick(_pourPool[tier()]);
   say(lines,()=>{
     setSprite('pour-silent');
     setTimeout(()=>document.getElementById('glass-wrap').classList.add('show'),900);
@@ -698,158 +999,369 @@ function doPour(){
       setSprite('idle');
       say(['Держи.'],()=>{
         const opts=[
-          {l:'Спасибо', a:()=>{gainTrust(1);say(rel.trust<3?['Пожалуйста.']:rel.trust<7?['Всегда.']:['Тебе не нужно благодарить.','Просто приходи.'],afterDrink);}},
+          {l:'Спасибо', a:()=>{gainTrust(1);say(
+            tier()===0?['Пожалуйста.']:
+            tier()===1?['Не за что.']:
+            tier()===2?['Всегда.']:
+            ['Тебе не нужно благодарить.','Просто — приходи.'],afterDrink);}},
           {l:'Как ты вообще тут оказался?', a:dellBackstory},
           {l:'Что думаешь об этом баре?', a:dellAboutBar},
-          {l:'Молчу и пью', a:()=>say(['...',rel.drinks>2?'Хорошая компания. Немногословная.':'Молчание — тоже разговор.'],afterDrink)},
+          {l:'Молчу и пью', a:()=>{say(pick(_drinkQuotes),afterDrink);}},
         ];
-        if(rel.trust>=4) opts.splice(3,0,{l:'У тебя есть любимый гость?', a:dellFavGuest});
+        if(tier()>=1) opts.splice(2,0,{l:'У тебя есть любимый гость?', a:dellFavGuest});
+        if(tier()>=2) opts.splice(3,0,{l:'Расскажи о событиях здесь', a:dellEvents});
         choose(opts);
       });
     },2300);
   });
 }
+
 function afterDrink(){document.getElementById('glass-wrap').classList.remove('show');mainMenu();}
+
 function dellBackstory(){
   gainTrust(2);
-  const lines=rel.trust<4?[
+  const lines=tier()===0?[
     'Как я тут оказался.','Долгий вопрос.',
     'Если коротко — я сам выбрал это место.',
     'Если честно — это место выбрало меня.',
     '...','Но это не то, о чём говорят после первого стакана.',
-  ]:rel.trust<7?[
-    'Я уже рассказывал?','Нет?','Хорошо.',
-    'Был другой бар. Назывался "Маяк". На самом краю города.',
-    'Думал — место нехорошее.','Оказалось — люди нехорошие.',
-    'Потом передумал.','Люди просто устают.',
+  ]:tier()===1?[
+    'Был другой проект. Громадный.','Много людей. Много шума.',
+    'Я занимался ивентами — придумывал вещи, которые выходили за рамки обычного.',
+    '...Потом всё рухнуло. Сразу и быстро.',
+    'Так бывает с большим.','Чем больше — тем громче падает.',
+    'После этого я оказался здесь.','И понял, что мне здесь хорошо.',
+  ]:tier()===2?[
+    'Ты уже слышал часть.','Ладно.',
+    'Я работал в сфере, где придумывал события.','Необычные. Не по шаблону.',
+    'Был проект — больше, чем один человек может удержать.',
+    'Он рухнул.','Я не буду говорить, почему.','Это старая история.',
+    'Потом был Spirit.','Он привёл меня сюда.','Буквально и метафорически.',
+    '...','Остальное — ты уже знаешь.',
   ]:[
-    'Хочешь правду?','Я бежал.','Не от людей. От тишины.',
-    'В пустом баре — самый громкий шум.',
-    'Здесь, по крайней мере, иногда кто-то приходит.',
-    '...Ты, например.',
+    'Хочешь правду?','Я бежал.','Не от людей. От шума большого.',
+    'В маленьком месте — больше смысла.','Здесь я могу делать ивенты своего масштаба.',
+    'Необычные. Те, которых не ждут.',
+    'Spirit однажды сказал: \"Место найдёт тебя само.\"','Он был прав.','Редко, но бывает.',
   ];
   say(lines,afterDrink);
 }
+
 function dellAboutBar(){
   gainTrust(1);
-  say(
-    rel.trust<3?['Место как место.','Стены стоят. Потолок не течёт.','Чего ещё желать.']:
-    rel.trust<6?['Этот бар не мой.','В смысле — не только мой.','Каждый гость оставляет здесь что-то.','Хочет он того или нет.']:
-    ['Иногда я думаю, что бар — это зеркало.','Люди приходят смотреть на себя.','Я просто держу зеркало ровно.'],
-    ()=>choose([{l:'Интересная мысль', a:()=>{gainTrust(1);say(['Ты льстишь.','...Спасибо.'],afterDrink);}},{l:'← Назад', a:afterDrink}])
-  );
-}
-function dellFavGuest(){
-  gainTrust(1);
-  say(
-    rel.trust<6?['Есть один человек.','Приходит раз в неделю. Садится у окна.','Никогда не заказывает одно и то же.','Говорит, что ищет.','Я не спрашиваю что.']:
-    ['Ты хочешь, чтобы я сказал, что это ты?','...','Это было бы слишком легко.','Но да.','Да.'],
-    ()=>choose([{l:'Спасибо, Делл', a:()=>{gainTrust(2);say(['...','Иди пей.'],afterDrink);}},{l:'← Назад', a:afterDrink}])
-  );
+  const lines=tier()===0?
+    ['Место как место.','Стены стоят. Потолок не течёт.','Чего ещё желать.']:
+    tier()===1?
+    ['Этот бар — не просто место.','Каждый гость оставляет здесь что-то.','Хочет он того или нет.']:
+    tier()===2?
+    ['Иногда я думаю, что бар — это зеркало.','Люди приходят смотреть на себя.','Я просто держу зеркало ровно.']:
+    ['Этот бар вырос из идеи.','Что место должно быть честным.','Без лишнего шума.','Только суть.','Я стараюсь соответствовать.'];
+  say(lines,()=>choose([
+    {l:'Интересная мысль', a:()=>{gainTrust(1);say(['Ты льстишь.','...Спасибо.'],afterDrink);}},
+    {l:'А ивенты здесь бывают?', a:dellEvents},
+    {l:'← Назад', a:afterDrink}
+  ]));
 }
 
-/* ── TALK ── */
+function dellFavGuest(){
+  gainTrust(1);
+  const lines=tier()===0?
+    ['Все гости одинаково важны.','...','Не верю сам в то, что сказал.','Есть разница.']:
+    tier()===1?
+    ['Есть один человек. Приходит редко.','Садится у окна. Никогда не заказывает одно и то же.','Говорит, что ищет.','Я не спрашиваю что.']:
+    tier()===2?
+    ['Интересный вопрос.','...','Есть несколько кандидатов.','Ты в списке.','Пока не скажу на каком месте.']:
+    ['Ты хочешь, чтобы я сказал, что это ты?','...','Это было бы слишком легко.','Но да.','Да.'];
+  say(lines,()=>choose([
+    {l:'Спасибо, Делл', a:()=>{gainTrust(tier()>=3?2:1);say(
+      tier()<2?['Ничего не обещал.']:
+      tier()<3?['...','Иди пей.']:
+      ['...','Пожалуйста.'],afterDrink);}},
+    {l:'← Назад', a:afterDrink}
+  ]));
+}
+
+function dellEvents(){
+  gainTrust(1);
+  const lines=tier()===0?[
+    'Ивенты?','Иногда бывает что-то интересное.',
+    'Я стараюсь делать не то, что ждут.','Это моя привычка.','Может, привычка, а может — принцип.',
+  ]:tier()===1?[
+    'Ивенты — это моё.','Не в смысле работы. В смысле — часть меня.',
+    'Я не делаю стандартных вещей.','Если все ждут вечер с музыкой — я сделаю что-то другое.',
+    '...Не из упрямства.','Просто так интереснее.','Мне и им.',
+  ]:tier()===2?[
+    'Я давно занимаюсь ивентами.','Ещё до этого бара был другой опыт.',
+    'Был момент — я был заместителем ивентолога в большом проекте.',
+    'Это дало мне понимание, как работает структура.','И как она рушится.',
+    'Сейчас делаю по-своему.','Выбиваясь из формата — намеренно.',
+  ]:[
+    'Хочешь знать про ивенты?','Ладно, откровенно.',
+    'Я прошёл долгий путь.','От огромного проекта — через его развал — сюда.',
+    'В том проекте я отвечал за события.','Вместе с другими.','Это была школа.',
+    'Потом всё рухнуло.','Громко.','Я извлёк уроки.',
+    'Теперь делаю своё.','Тихо, но точно.','Каждый ивент здесь — с умыслом.',
+  ];
+  say(lines,()=>choose([
+    {l:'А что за большой проект?', a:dellBigProject},
+    {l:'Расскажи про Spirit', a:dellSpiritPour},
+    {l:'Интересно, хотел бы увидеть', a:()=>{gainTrust(1);say(['Увидишь.','Если будешь приходить.'],afterDrink);}},
+    {l:'← Назад', a:afterDrink},
+  ]));
+}
+
+function dellBigProject(){
+  gainTrust(1);
+  rel.askedAboutProject=true;
+  const lines=tier()<2?[
+    'Большой проект.','Много людей. Много амбиций.',
+    'Я отвечал за часть — события, атмосферу.','Придумывал то, что выходило за рамки.',
+    'Потом это всё разом закончилось.','Так бывает с громким.','Оно умирает первым.',
+  ]:[
+    'Был проект.','Я не называю его по имени — незачем.',
+    'Слка. Большая.','Я был в числе тех, кто отвечал за ивенты.',
+    'Мы делали необычное.','Выбивались из формата.','Я этим горжусь.',
+    'Потом проект рухнул.','Сразу и полностью.','Это больно, когда так.',
+    '...','Но я не жалею.','Из этого выросло то, что есть сейчас.',
+  ];
+  say(lines,()=>choose([
+    {l:'Это звучит как большая потеря', a:()=>{gainTrust(2);say(
+      tier()>=2?['Была.','...','Но иногда нужно потерять большое, чтобы найти своё.']:
+      ['Можно так сказать.','Но я не застрял в этом.'],afterDrink);}},
+    {l:'Ты скучаешь по тому времени?', a:()=>{gainTrust(1);say(
+      tier()>=3?['По людям — иногда.','По Spirit — нет. Он здесь.','По масштабу — не очень.','Масштаб — это шум.','Мне хватает тишины.']:
+      ['По людям — иногда.','По хаосу — нет.'],afterDrink);}},
+    {l:'← Назад', a:dellEvents},
+  ]));
+}
+
+/* ═══════════════════════════════════════
+   SPIRIT DIALOGUES (отдельные, лимитированные)
+═══════════════════════════════════════ */
+function dellSpiritPour(){
+  // только если tier >= 1
+  if(tier()<1){
+    say(['Spirit?','...','Это не та тема для первого стакана.'],afterDrink);
+    return;
+  }
+  gainTrust(1);
+  rel.askedAboutSpirit=true;
+  say([
+    'Spirit.','...','Один из немногих, кого я называю другом. Не знакомым — другом.',
+    'Он привёл меня сюда.','Буквально — однажды сказал: \"Тебе там будет хорошо.\"',
+    'Как обычно — оказался прав.',
+    'Спокойный. Лояльный.','Один из самых лояльных людей, которых я знаю.',
+    'При этом умеет двигаться сам и тащить за собой окружающих.','Это редкость.',
+    '...','Если есть вопросы по чему угодно — к нему можно обращаться.','Не откажет.',
+  ],afterDrink);
+}
+
+/* ── SPIRIT диалог в doTalk ── */
+function talkSpirit(){
+  if(rel.askedAboutSpirit && tier()<2){
+    say(['Я уже говорил о Spirit.','...','Если хочешь узнать больше — приходи чаще.'],doTalk);
+    return;
+  }
+  gainTrust(tier()>=2?2:1);
+  rel.askedAboutSpirit=true;
+  const lines=tier()<2?[
+    'Spirit.','Близкий человек.','Давно знаем друг друга.',
+    'Он разносторонний — рисует, пишет, придумывает события.','Всегда что-то необычное.',
+    'Именно он привёл меня сюда.','Я благодарен.','Не говорю ему — но он знает.',
+  ]:[
+    'Хочешь про Spirit?','Хорошо.',
+    'Мы познакомились ещё в большом проекте.','Он тогда уже выделялся.',
+    'Рисует, пишет, ивенты делает — и всё это на одном уровне.','Редкое сочетание.',
+    'Главное в нём — он меняется.','Сам. И тащит за собой других.',
+    'Не давлением — примером.','Это сложнее.','Это настоящее.',
+    '...','Когда проект рухнул, именно он сказал — двигаемся.',
+    'Я и двинулся.','Вот я здесь.',
+  ];
+  say(lines,()=>choose([
+    {l:'Он часто бывает здесь?', a:()=>{gainTrust(1);say(
+      tier()>=3?
+      ['Бывает.','Когда находит время.','У него их немного.','Но когда приходит — это всегда ценно.']:
+      ['Иногда.','Не часто.','Но когда появляется — сразу чувствуется.'],doTalk);}},
+    {l:'Звучит как настоящая дружба', a:()=>{gainTrust(1);say(
+      ['...','Да.','Таких людей мало.','Я ценю это.'],doTalk);}},
+    {l:'← Назад', a:doTalk},
+  ]));
+}
+
+/* ═══════════════════════════════════════
+   TALK SYSTEM
+═══════════════════════════════════════ */
 function doTalk(){
   rel.talks++;
-  const greeting=rel.talks===1?'О ком?':rel.trust>=5?'Снова ты. О чём на этот раз?':'Слушаю.';
+  const greeting=tier()===0?'О ком?':tier()===1?'Слушаю. О чём на этот раз?':tier()===2?'Снова ты. О чём думаешь?':'Говори. Я здесь.';
   say(greeting,()=>{
-    choose([
+    const opts=[
       {l:'О тебе, Делл', a:talkDell},
       {l:'О прошлом', a:talkPast},
       {l:'О людях вообще', a:talkPeople},
+      {l:'О рисовании и творчестве', a:talkArt},
       {l:'О Доверенных игроках', a:()=>talkCat('Доверенные игроки')},
       {l:'Об Ивентологах', a:()=>talkCat('Ивентологи')},
       {l:'Об Администрации', a:()=>talkCat('Администрация')},
       {l:'О Высшей администрации', a:()=>talkCat('Высшая администрация')},
       {l:'Архивные дела', a:()=>talkCat('Архивные дела')},
       {l:'← Назад', a:()=>say('Слушаю.',mainMenu)},
-    ]);
+    ];
+    if(tier()>=1) opts.splice(4,0,{l:'О Spirit', a:talkSpirit});
+    choose(opts);
   });
 }
 
-const dellPhrases=[
-  [
-    ['О себе говорю редко.','Плохая привычка бармена.','Но если хочешь знать — я здесь давно.','Достаточно, чтобы не считать.'],
-    ['Что тебя интересует?','За этой стойкой я видел многое.','Большинство из этого — не моё дело.','Остальное — уже история.'],
-    ['Бармен и священник — одна профессия.','Только у бармена лучше запасы.'],
-  ],
-  [
-    ['Ты снова здесь.','Хорошо.','Я не всегда рад посетителям. Но бывают исключения.','Ты — пока исключение.'],
-    ['Знаешь, что интересно в этой работе?','Ты слышишь людей.','Настоящих. Не тех, которых они показывают.','Которых они прячут.'],
-    ['Я не помню лица.','Помню заказы.','Первый заказ говорит о человеке больше, чем всё остальное.'],
-  ],
-  [
-    ['Ладно.','Расскажу тебе кое-что.','Я работал не всегда здесь.','Было другое место. Другое время.','Но некоторые вещи не меняются.','Только адрес.'],
-    ['Ты мне нравишься.','Редко говорю такое.','Но ты умеешь слушать.','Это редкость.'],
-    ['Если я когда-нибудь закрою этот бар...','Первый звонок будет тебе.','...Это не обещание. Просто мысль вслух.'],
-    ['Знаешь разницу между одиночеством и уединением?','Одно выбирают. Другое случается.','Я давно перестал различать.'],
-  ],
+/* ── TALK DELL ── */
+const _dellPhrasesT0=[
+  ['О себе говорю редко.','Плохая привычка бармена.','За этой стойкой видел многое.','Большинство из этого — не моё дело.'],
+  ['Бармен и священник — одна профессия.','Только у бармена лучше запасы.'],
+  ['...','Задавай вопросы, если есть.','Отвечать не обещаю. Но слушать — буду.'],
+  ['Люди думают, что бармен всегда рад поговорить.','Бармен рад. Но не всегда.'],
 ];
+const _dellPhrasesT1=[
+  ['Знаешь, что интересно в этой работе?','Ты слышишь людей настоящих.','Не тех, которых они показывают.'],
+  ['Я не запоминаю лица.','Запоминаю — заказы.','Первый заказ говорит о человеке больше всего.'],
+  ['Некоторые гости приходят поговорить.','Некоторые — замолчать.','Ты, похоже, сам ещё не решил.'],
+  ['Каждый человек что-то скрывает.','Не осуждаю. Просто — вижу.'],
+  ['Я работал не всегда здесь.','Было другое. Другое время.','Но некоторые вещи не меняются. Только адрес.'],
+];
+const _dellPhrasesT2=[
+  ['Знаешь разницу между одиночеством и уединением?','Одно выбирают. Другое случается.','Я давно перестал различать.'],
+  ['Однажды гость сказал: ты единственный, кто всегда здесь.','Я не знал, комплимент это или нет.','До сих пор не знаю.'],
+  ['Иногда думаю: зачем всё это.','Потом кто-то входит, садится, и я понимаю.','...Понимаю — и не могу объяснить.'],
+  ['Если я когда-нибудь закрою этот бар...','...','Нет. Не закрою.'],
+  ['Я рисую иногда.','Просто так.','Никому не показываю.','Это помогает не думать.'],
+  ['Пишу тоже.','Заметки. Наброски.','Ничего готового.','Просто — фиксирую.'],
+];
+const _dellPhrasesT3=[
+  ['Ты уже знаешь про меня почти всё.','Это редкость.','...','Даже неловко немного.'],
+  ['Всё, что я делаю — это попытка стать лучше.','Тащу себя.','Иногда и других.','Это утомляет.','Но останавливаться не планирую.'],
+  ['Знаешь, что мне нравится в тебе?','Ты не торопишь.','Это редкость.'],
+  ['Бар — это я.','И я — это бар.','Странная зависимость.','Но честная.'],
+];
+
 function talkDell(){
   gainTrust(1);
-  const tier=rel.trust>=6?2:rel.trust>=3?1:0;
-  const pool=dellPhrases[tier];
-  const lines=pool[Math.floor(Math.random()*pool.length)];
+  const pools=[_dellPhrasesT0,_dellPhrasesT1,_dellPhrasesT2,_dellPhrasesT3];
+  const lines=pick(pools[tier()]);
   say(lines,()=>{
     const opts=[
       {l:'А что было до этого бара?', a:dellPast},
       {l:'Ты когда-нибудь устаёшь?', a:dellTired},
       {l:'Почему именно бар?', a:dellWhy},
       {l:'Ты одинок?', a:dellLonely},
+      {l:'Ты рисуешь?', a:dellDraws},
       {l:'← Назад', a:doTalk},
     ];
-    if(rel.trust>=5) opts.splice(4,0,{l:'Скажу кое-что личное...', a:dellPersonal});
+    if(tier()>=2) opts.splice(4,0,{l:'Скажи кое-что личное...', a:dellPersonal});
     choose(opts);
   });
 }
-function dellPast(){gainTrust(1);say(
-  rel.trust<3?['До этого бара.','Другое место.','Не важно.']:
-  rel.trust<6?['До этого бара — другой бар.','Там было светлее. Но я ушёл.','Некоторые места просят тебя остаться слишком громко.']:
-  ['Хочешь знать правду?','Я ушёл не потому что надо было.','Я ушёл потому что остался один.','Пустой зал — это не покой. Это другое.','Здесь, по крайней мере, иногда приходят люди.'],
+
+function dellPast(){gainTrust(1);
+  const t=tier();
+  say(t===0?['До этого бара.','Другое место.','Не важно.']:
+      t===1?['До этого бара — большой проект.','Там было многолюдно.','Я занимался ивентами.','Потом всё закончилось сразу.','Некоторые места просят тебя остаться слишком громко.']:
+      t===2?['Хочешь правду?','Я ушёл не потому что надо было.','Я ушёл потому что остался один в том смысле, который важен.','Пустой зал — это не покой. Это другое.','Здесь, по крайней мере, иногда приходят люди.']:
+      ['Много было.','Большой проект. Развал.','Потом — работа замом у ивентологов.','Потом — сюда.','Каждый шаг был уроком.','Я стараюсь брать лучшее из каждого.'],
   ()=>choose([{l:'Расскажи больше', a:dellPastMore},{l:'Понимаю', a:()=>{gainTrust(1);doTalk();}},{l:'← Назад', a:doTalk}]));
 }
-function dellPastMore(){gainTrust(1);say(
-  ['Я работал в месте, которое называлось "Маяк".','Хорошее название для бара на отшибе.','Люди приходили с проблемами. Уходили без них — или с новыми.','Однажды пришёл человек и не ушёл.','Я не буду рассказывать что было дальше.','Просто — после этого я закрыл Маяк.'],
-  ()=>choose([{l:'Это... тяжело', a:()=>{gainTrust(2);say(['Было.','Больше не тяжело.','Просто — есть.'],doTalk);}},{l:'← Назад', a:doTalk}]));
+
+function dellPastMore(){gainTrust(1);
+  say(tier()<2?
+  ['Большой проект — много людей.','Ивенты, структура, шум.','Всё шло.','Потом не пошло.','Быстро и полностью.','Я не буду объяснять как.','Просто — после этого я двинулся дальше.']:
+  ['Я работал в системе.','Сначала снизу — учился.','Потом вырос до заместителя ивентологов.','Это была вершина в той структуре.','Мы делали необычные вещи.','Выходящие за формат.','Это было настоящим.','Потом проект рухнул.','Я извлёк главное: делать нужно то, что выходит за рамки.','Иначе — зачем?'],
+  ()=>choose([{l:'Это было болезненно', a:()=>{gainTrust(2);say(tier()>=2?['Было.','...','Но иногда нужно потерять громкое, чтобы найти тихое настоящее.']:['Было.','Прошло.'],doTalk);}},{l:'← Назад', a:doTalk}]));
 }
-function dellTired(){gainTrust(1);say(
-  rel.trust<4?['Устаю.','Все устают.','Это не повод останавливаться.']:
-  ['Иногда.','Но усталость — это когда ты знаешь, что делаешь.','Незнание не устаёт. Просто блуждает.'],
-  ()=>choose([{l:'А что тебя держит?', a:()=>{gainTrust(1);say(rel.trust>=6?['Ты задаёшь правильные вопросы.','Честно? Не знаю.','Может привычка. Может что-то ещё.','...Может, такие гости.']:['Привычка.','Хорошая привычка.'],doTalk);}},{l:'← Назад', a:doTalk}]));
+
+function dellTired(){gainTrust(1);
+  say(tier()<2?['Устаю.','Все устают.','Это не повод останавливаться.']:
+      tier()<3?['Иногда.','Но усталость — это когда ты знаешь, что делаешь.','Незнание не устаёт. Просто блуждает.']:
+      ['Устаю.','Но не от этого.','От ожиданий — иногда.','От людей — никогда.','Люди — единственное интересное, что есть.'],
+  ()=>choose([{l:'А что тебя держит?', a:()=>{gainTrust(1);say(tier()>=2?['Честно? Не знаю.','Может привычка.','Может что-то ещё.','...','Может, такие гости.']:['Привычка.','Хорошая привычка.'],doTalk);}},{l:'← Назад', a:doTalk}]));
 }
-function dellWhy(){gainTrust(1);say(
-  ['Почему бар.','Потому что люди говорят правду когда пьют.','Или когда думают, что никто не слушает.','Я всегда слушаю.','...Не всегда отвечаю. Но слушаю.'],
-  ()=>choose([{l:'Это почти как исповедь', a:()=>{gainTrust(1);say(['Священник без отпущения грехов.','Мне нравится эта формулировка.','Запомню.'],doTalk);}},{l:'← Назад', a:doTalk}]));
+
+function dellWhy(){gainTrust(1);
+  say(['Почему бар.','Потому что люди говорят правду когда пьют.','Или когда думают, что никто не слушает.','Я всегда слушаю.','...Не всегда отвечаю. Но слушаю.'],
+  ()=>choose([{l:'Это почти как исповедь', a:()=>{gainTrust(1);say(['Священник без отпущения грехов.','Мне нравится эта формулировка.','Запомню.'],doTalk);}},{l:'А ты сам когда говоришь правду?', a:()=>{gainTrust(1);say(tier()>=2?['Всегда.','Просто не всегда всё.','Есть разница.']:['Когда спрашивают правильно.'],doTalk);}},{l:'← Назад', a:doTalk}]));
 }
-function dellPersonal(){gainTrust(2);say(
-  ['Личное.','Хорошо.','Ты первый, кому я скажу это здесь.','Мне нравится, когда ты приходишь.','Не потому что гость. Потому что — ты.','...Я не привык говорить такое.','Считай, что не было.'],
-  ()=>choose([{l:'Нет, было. Спасибо, Делл.', a:()=>{gainTrust(2);say(['...','Хорошо.'],doTalk);}},{l:'← Назад', a:doTalk}]));
+
+function dellPersonal(){
+  if(tier()<2){say(['Личное.','...','Не думаю, что мы дошли до этого.'],doTalk);return;}
+  gainTrust(2);
+  say(tier()<3?
+  ['Личное.','Хорошо.','Ты умеешь слушать — это редко.','Я ценю это.','Не больше.']:
+  ['Личное.','Ладно.','Мне нравится, когда ты приходишь.','Не потому что — гость.','Просто — ты.','...Я не привык говорить такое. Считай, что не слышал.'],
+  ()=>choose([
+    {l:'Слышал. Спасибо.', a:()=>{gainTrust(tier()>=3?2:1);say(tier()>=3?['...','Хорошо.']:['Не стоит благодарности.'],doTalk);}},
+    {l:'← Назад', a:doTalk}
+  ]));
 }
-function dellLonely(){gainTrust(1);say(
-  rel.trust<4?['Одиночество — это не болезнь.','Это климат.','Некоторые привыкают.']:
-  rel.trust<7?['Иногда думаю об этом.','Бар полон людей, но каждый из них — сам по себе.','Я в том числе.']:
-  ['Ты первый, кто спрашивает прямо.','Да.','Но одиночество — это не то, от чего хочется избавиться.','Это просто фон.','Ты к нему привыкаешь.','Или он — к тебе.'],
-  ()=>choose([{l:'Хочу изменить это', a:()=>{gainTrust(3);say(['...','Ты странный.','Мне это нравится.'],doTalk);}},{l:'← Назад', a:doTalk}]));
+
+function dellLonely(){gainTrust(1);
+  say(tier()===0?['Одиночество — это не болезнь.','Это климат.','Некоторые привыкают.']:
+      tier()===1?['Иногда думаю об этом.','Бар полон людей, но каждый из них — сам по себе.','Я в том числе.']:
+      tier()===2?['Ты первый, кто спрашивает прямо.','Да.','Но одиночество — это не то, от чего хочется избавиться.','Это просто фон.','Ты к нему привыкаешь. Или он — к тебе.']:
+      ['Был одинок.','Меньше сейчас.','...','Это твоя заслуга. Отчасти.','Не обязательно признавать вслух.'],
+  ()=>choose([{l:'Хочу изменить это', a:()=>{gainTrust(3);say(tier()>=3?['...','Ты странный.','Мне это очень нравится.']:['...','Ты странный.','Мне это нравится.'],doTalk);}},{l:'← Назад', a:doTalk}]));
 }
-function talkPast(){gainTrust(1);say(
-  rel.trust<3?['О прошлом — в общем или твоём?','В общем? Было лучше. Или хуже.','Зависит от точки зрения.']:
-  rel.trust<6?['Прошлое — это черновик.','Люди думают, что его нельзя переписать.','Но читать его по-другому — можно.']:
-  ['Знаешь, что меня удивляет?','Люди приходят сюда и говорят о прошлом.','Никогда о будущем.','Только о том, что было.','Я думаю, это потому что прошлое безопасно.','Оно уже случилось. Оно не может разочаровать.'],
-  ()=>choose([{l:'А ты о чём думаешь?', a:()=>{gainTrust(2);say(rel.trust>=5?['О тебе.','...','Прости.','Выпьешь ещё?']:['О следующем госте.','Профессиональная привычка.'],mainMenu);}},{l:'← Назад', a:doTalk}])
-);
+
+function dellDraws(){gainTrust(1);
+  say(tier()===0?['Рисую иногда.','Не спрашивай показать.']:
+      tier()===1?['Рисую.','Это не профессия.','Это — способ не думать.','Или думать иначе.']:
+      tier()===2?['Рисую, пишу, делаю ивенты.','Это всё — одно и то же.','Попытка сделать что-то, чего не было.','По-другому я не умею.']:
+      ['Рисую давно.','Пишу тоже.','Никому особо не показываю.','Но иногда что-то выходит в ивенты.','Это честнее, чем объяснять словами.'],
+  ()=>choose([
+    {l:'Мне интересно', a:()=>{gainTrust(tier()>=2?2:1);say(tier()>=2?['...','Спасибо.','Это значит больше, чем ты думаешь.']:['Запомню.'],doTalk);}},
+    {l:'А ивенты — это тоже творчество?', a:dellEvents},
+    {l:'← Назад', a:doTalk},
+  ]));
 }
+
+/* ── TALK PAST ── */
+function talkPast(){gainTrust(1);
+  say(tier()===0?['О прошлом — в общем или твоём?','В общем? Было лучше. Или хуже.','Зависит от точки зрения.']:
+      tier()===1?['Прошлое — это черновик.','Люди думают, что его нельзя переписать.','Но читать его по-другому — можно.']:
+      tier()===2?['Знаешь, что меня удивляет?','Люди говорят о прошлом — никогда о будущем.','Только о том, что было.','Я думаю, это потому что прошлое безопасно.','Оно уже случилось. Оно не может разочаровать.']:
+      ['Прошлое.','У меня оно насыщенное.','Большой проект.','Развал.','Попытки снова.','Снова попытки.','...','Я не жалуюсь.','Это сделало меня лучше.','Или я надеюсь на это.'],
+  ()=>choose([{l:'А ты о чём думаешь?', a:()=>{gainTrust(2);say(tier()>=3?['О тебе.','...','Прости.','Выпьешь ещё?']:tier()>=2?['О следующем дне.','О том, как сделать лучше.','Это единственная точка приложения сил.']:['О следующем госте.'],mainMenu);}},{l:'← Назад', a:doTalk}]));
+}
+
+/* ── TALK PEOPLE ── */
 function talkPeople(){gainTrust(1);
   const pool=[
     ['Люди — странные существа.','Приходят за выпивкой, а хотят — разговора.','Хотят разговора, а хотят — чтобы их услышали.','Хотят быть услышанными, а говорят — о других.'],
     ['Я видел людей во всех состояниях.','Счастливых. Сломанных. Влюблённых. Пустых.','Самые трудные — это пустые.','Не знаешь, что налить.'],
     ['Знаешь, что общего у всех людей?','Они думают, что они другие.','Это трогательно, если честно.'],
-    ['Иногда я думаю, что бар — это срез мира.','Кто приходит в бар, тот честнее.','Потому что признаёт, что ему нужна помощь.','Даже если называет это "выпить стакан".'],
+    ['Иногда думаю, что бар — это срез мира.','Кто приходит в бар — тот честнее.','Потому что признаёт, что ему нужна помощь.','Даже если называет это \"выпить стакан\".'],
+    ['Большинство людей говорят не о том, что беспокоит.','Говорят о работе, о других, о погоде.','А за этим стоит что-то одно.','Всегда одно и то же.'],
+    ['Самые честные — усталые.','Не пьяные. Именно усталые.','Усталость снимает фильтры.'],
+    ['Люди приходят и не знают, чего хотят.','Это честно.','Я тоже не всегда знаю, что налить.'],
+    ['Есть люди, которые тащат за собой.','Не словами — примером.','Таких мало.','Но они есть.','Я знаю нескольких.'],
+    ['Мне нравятся люди, которые меняются.','Сами.','Без давления.','Это редкость и ценность.'],
   ];
-  say(pool[Math.floor(Math.random()*pool.length)],
-    ()=>choose([{l:'Ты устал от людей?', a:()=>{gainTrust(1);say(['Нет.','Я устал от ожиданий.','Люди — нет.','Люди — это единственное интересное, что есть.'],doTalk);}},{l:'← Назад', a:doTalk}])
-  );
+  say(pick(pool),()=>choose([
+    {l:'Ты устал от людей?', a:()=>{gainTrust(1);say(['Нет.','Я устал от ожиданий.','Люди — нет.','Люди — это единственное интересное, что есть.'],doTalk);}},
+    {l:'Ты часто наблюдаешь за людьми?', a:()=>{gainTrust(1);say(tier()<2?['Это работа.','Если не наблюдать — не поймёшь, что налить.']:['Всегда.','...Иногда это мешает. Видишь слишком много.'],doTalk);}},
+    {l:'← Назад', a:doTalk}
+  ]));
 }
 
+/* ── TALK ART ── */
+function talkArt(){gainTrust(1);
+  say(tier()===0?['Рисование.','Я занимаюсь этим.','Скорее для себя.']:
+      tier()===1?['Я рисую, пишу — в своё время.','Это не хобби, это... необходимость, наверное.','Мне нужно куда-то складывать то, что не влезает в слова.']:
+      tier()===2?['Творчество — это всегда попытка сделать что-то, чего не было.','Я рисую. Пишу. Делаю ивенты.','Это всё одно и то же по сути.','Один и тот же импульс — сделать иначе.']:
+      ['Рисование, письмо, ивенты.','Для меня это не разные вещи.','Это разные руки одного человека.','Я стараюсь использовать все.','Не из жадности.','Из честности перед собой.'],
+  ()=>choose([
+    {l:'А что ты пишешь?', a:()=>{gainTrust(1);say(tier()>=2?['Разное.','Заметки.','Иногда что-то похожее на историю.','Не знаю, что с этим делать.','Пока просто — пишу.']:['Заметки.','Не более.'],doTalk);}},
+    {l:'Ты показываешь кому-нибудь?', a:()=>{gainTrust(1);say(tier()>=3?['Spirit видел кое-что.','Он хороший читатель.','Не говорит лишнего.','Это ценно.']:tier()>=2?['Иногда.','Редко.','Это что-то слишком личное для массового просмотра.']:['Нет.'],doTalk);}},
+    {l:'← Назад', a:doTalk},
+  ]));
+}
+
+/* ── CATALOG TALK ── */
 async function talkCat(cat){
   let loadingShown=false;
   const loadTimer=setTimeout(()=>{loadingShown=true;say('Минуту...',null);},400);
@@ -859,11 +1371,15 @@ async function talkCat(cat){
   if(loadingShown){document.getElementById('dialog-box').classList.remove('show');}
   const list=DB[cat]||[];
   if(!list.length){
-    const msgs={'Доверенные игроки':'В этом разделе пока никого. Может, ещё не заслужили доверия.','Ивентологи':'Ивентологи... Пусто. Либо все заняты, либо их ещё нет.','Администрация':'Администрация не представлена. Странно, обычно они везде.','Высшая администрация':'Высшая администрация. Тишина. Это либо хороший знак, либо очень плохой.','Архивные дела':'Архивные дела... Пусто. Либо всё ещё засекречено, либо намеренно потеряно.'};
+    const msgs={
+      'Доверенные игроки':'В этом разделе пока никого. Может, ещё не заслужили доверия.',
+      'Ивентологи':'Ивентологи... Пусто. Либо все заняты, либо их ещё нет.',
+      'Администрация':'Администрация не представлена. Странно, обычно они везде.',
+      'Высшая администрация':'Высшая администрация. Тишина. Это либо хороший знак, либо очень плохой.',
+      'Архивные дела':'Архивные дела... Пусто. Либо всё ещё засекречено, либо намеренно потеряно.',
+    };
     say(msgs[cat]||`В разделе "${cat}" пока пусто.`,doTalk);return;
   }
-
-  // Показываем ВСЕХ сразу как выбор
   function showCatMenu(){
     const catIntros={
       'Высшая администрация':['Высшая администрация.','О ком хочешь узнать?'],
@@ -874,16 +1390,11 @@ async function talkCat(cat){
     };
     const intro=catIntros[cat]||[`${cat}.`,'Слушаю.'];
     say(intro,()=>{
-      // build choice list: all people + back
-      const opts=list.map(p=>({
-        l:p.name,
-        a:()=>talkPerson(p,showCatMenu)
-      }));
+      const opts=list.map(p=>({l:p.name,a:()=>talkPerson(p,showCatMenu)}));
       opts.push({l:'← Назад',a:doTalk});
       choose(opts);
     });
   }
-
   showCatMenu();
 }
 
@@ -895,21 +1406,15 @@ function talkPerson(p,backFn){
     const opts=[
       {l:'Хочу посмотреть досье', a:()=>{
         const pickPhrases=[
-          `${p.name}... Вот.`,
-          `Досье есть. Держи.`,
-          `Нашлось кое-что. Смотри.`,
-          `Читай внимательно.`,
-          `Это — не для всех. Но тебе — можно.`,
+          `${p.name}... Вот.`,`Досье есть. Держи.`,`Нашлось кое-что. Смотри.`,
+          `Читай внимательно.`,`Это — не для всех. Но тебе — можно.`,
         ];
         setSprite('dossier');
-        say([pickPhrases[Math.floor(Math.random()*pickPhrases.length)]],()=>{
+        say([pick(pickPhrases)],()=>{
           openDossier(p,()=>{
             const reactions=p.dossier_reactions||[];
-            if(reactions.length){
-              say(reactions,()=>choose([{l:'← К списку',a:backFn},{l:'Хватит',a:doTalk}]));
-            } else {
-              choose([{l:'← К списку',a:backFn},{l:'Хватит',a:doTalk}]);
-            }
+            if(reactions.length){say(reactions,()=>choose([{l:'← К списку',a:backFn},{l:'Хватит',a:doTalk}]));}
+            else{choose([{l:'← К списку',a:backFn},{l:'Хватит',a:doTalk}]);}
           });
         });
       }},
@@ -922,7 +1427,9 @@ function talkPerson(p,backFn){
 
 /* ── GAME SELECTION ── */
 function doGame(){
-  say(rel.gamesPlayed===0?'Три стакана. Найди шар.':rel.wins>rel.losses?'Снова. Хорошо.':'Думаешь, на этот раз повезёт?',()=>{
+  const msg=rel.gamesPlayed===0?'Три стакана. Найди шар.':
+    rel.gamesWon>rel.gamesLost?'Снова. Хорошо.':'Думаешь, на этот раз повезёт?';
+  say(msg,()=>{
     choose([
       {l:'Три стакана', a:openShell},
       {l:'← Назад', a:mainMenu},
@@ -941,7 +1448,6 @@ function doOwner(){
   say('Понятно. Мне нужны ваши данные.',()=>{
     document.getElementById('dialog-box').classList.remove('show');
     document.getElementById('lp-er').textContent='';
-    // auto-fill saved credentials
     const saved=_loadCreds();
     document.getElementById('lp-em').value=saved.email||'';
     document.getElementById('lp-pw').value=saved.pw||'';
@@ -964,6 +1470,7 @@ document.getElementById('lp-ok').onclick=async()=>{
   if(document.getElementById('lp-rem').checked)_saveCreds(em,pw);
   else _clearCreds();
   authUser=em;document.getElementById('login-panel').classList.remove('show');
+  _updateCpAuth&&_updateCpAuth();
   say(`Добро пожаловать, ${em.split('@')[0]}.`,openAdmin);
 };
 document.getElementById('lp-pw').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lp-ok').click();});
@@ -982,7 +1489,12 @@ function openAdmin(){
   lb.onclick=()=>{SB.auth.signOut();authUser=null;closeAdmin();};lo.appendChild(lb);sb.appendChild(lo);
   renderAP();
 }
-function closeAdmin(){document.getElementById('admin-panel').classList.remove('show');say('До следующего раза.',mainMenu);}
+function closeAdmin(){
+  document.getElementById('admin-panel').classList.remove('show');
+  if(!document.getElementById('catalog-panel').classList.contains('show')){
+    say('До следующего раза.',mainMenu);
+  }
+}
 function renderAP(){
   const list=document.getElementById('ap-list');list.innerHTML='';
   const nb=document.createElement('button');nb.className='ap-new';nb.textContent='+ НОВАЯ ЗАПИСЬ — '+apCat;nb.onclick=()=>openEditor(null);list.appendChild(nb);
@@ -1001,16 +1513,9 @@ async function delDoc(d){if(!confirm(`Удалить «${d.name}»?`))return;awa
 let dosAudio=null,dosCallback=null;
 function openDossier(d,cb){
   dosCallback=cb||null;
-  document.getElementById('dc-name').textContent=d.name;
-  document.getElementById('dc-cat').textContent=d.category.toUpperCase();
   const rawId=(d.id||'').toString();
-  document.getElementById('dc-date').textContent='ДАТА СОСТАВЛЕНИЯ: '+new Date((d.created_at)||Date.now()).toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'});
-  document.getElementById('dc-barcode').textContent='REF: '+rawId.slice(0,8).toUpperCase().replace(/(.{4})/g,'$1-').replace(/-$/,'');
-  document.getElementById('dc-meta-cat').textContent=d.category||'—';
-  document.getElementById('dc-meta-id').textContent=rawId.slice(0,6).toUpperCase()||'—';
-  document.getElementById('dc-meta-status').textContent='АКТИВНЫЙ';
-  const body=document.getElementById('dc-body');body.innerHTML='';body.style.position='relative';body.style.minHeight='200px';
-  let maxY=200;
+  const body=document.getElementById('dc-body');body.innerHTML='';body.style.position='relative';body.style.minHeight='340px';
+  let maxY=340;
   (d.blocks||[]).forEach(b=>{
     const el=document.createElement('div');el.className='dc-blk';
     el.style.left=(b.x||0)+'px';el.style.top=(b.y||0)+'px';
@@ -1020,17 +1525,38 @@ function openDossier(d,cb){
     const bottom=(b.y||0)+180;if(bottom>maxY)maxY=bottom;
   });
   body.style.minHeight=maxY+'px';
-  if(!d.blocks||!d.blocks.length)body.innerHTML='<div style="color:rgba(0,0,0,.35);padding:10px;font-style:italic">Нет данных.</div>';
   if(dosAudio){dosAudio.pause();dosAudio=null;}
-  if(d.music){dosAudio=new Audio(d.music);dosAudio.loop=true;dosAudio.volume=.6;dosAudio.play().catch(()=>{});}
+  document.getElementById('dc-music-btn').classList.remove('playing');
+  if(d.music){dosAudio=new Audio(d.music);dosAudio.loop=true;dosAudio.volume=.6;dosAudio.play().catch(()=>{});document.getElementById('dc-music-btn').classList.add('playing');}
   document.getElementById('dossier-view').classList.add('show');
   setSprite('dossier');
+  document.getElementById('dos-cover-name').textContent=d.name;
+  document.getElementById('dos-cover-ref').textContent=rawId.slice(0,4).toUpperCase();
+  const cover=document.getElementById('dos-cover');
+  const wrap=document.getElementById('dossier-card-wrap');
+  cover.classList.remove('hiding');
+  cover.classList.add('show');
+  wrap.classList.remove('show');
+  setTimeout(()=>{
+    cover.classList.add('hiding');
+    playPage();
+    setTimeout(()=>{cover.classList.remove('show','hiding');wrap.classList.add('show');},320);
+  },1100);
 }
 function closeDossier(){
   document.getElementById('dossier-view').classList.remove('show');
+  document.getElementById('dos-cover').classList.remove('show','hiding');
+  document.getElementById('dossier-card-wrap').classList.remove('show');
   setSprite('idle');
   if(dosAudio){dosAudio.pause();dosAudio=null;}
+  document.getElementById('dc-music-btn').classList.remove('playing');
   if(dosCallback){const cb=dosCallback;dosCallback=null;cb();}
+}
+function toggleDosMusic(){
+  if(!dosAudio)return;
+  const btn=document.getElementById('dc-music-btn');
+  if(dosAudio.paused){dosAudio.play();btn.classList.add('playing');}
+  else{dosAudio.pause();btn.classList.remove('playing');}
 }
 
 /* ── EDITOR ── */
@@ -1044,41 +1570,33 @@ function openEditor(d){
   document.getElementById('ed-dos-name').textContent=d?d.name:'(новое досье)';
   document.getElementById('ed-name').oninput=function(){document.getElementById('ed-dos-name').textContent=this.value||'(новое досье)';};
   updMS();renderEB();renderDlgPages();renderDrPages();
-  // Show dossier card behind editor for overlay editing feel
-  const edEl=document.getElementById('editor');
-  edEl.classList.add('show');
-  if(d){
-    // populate and show dossier-view behind editor (pointer-events off)
-    const dv=document.getElementById('dossier-view');
-    const savedCb=dosCallback;
-    openDossier(d,null);
-    dosCallback=savedCb; // restore callback
-    dv.style.pointerEvents='none';
-    dv.style.zIndex='299'; // just below editor
-    // keep it visible while editor is open
-    dv.dataset.editorOpen='1';
-  }
+  document.getElementById('editor').classList.add('show');
 }
-function closeEditor(){
-  document.getElementById('editor').classList.remove('show');
-  // hide dossier preview that was shown behind editor
-  const dv=document.getElementById('dossier-view');
-  if(dv.dataset.editorOpen){
-    delete dv.dataset.editorOpen;
-    dv.style.pointerEvents='';
-    dv.style.zIndex='';
-    closeDossier();
-    // don't fire the callback since we're just closing preview
-    dosCallback=null;
-  }
-}
-function updMS(){const s=document.getElementById('ed-ms');s.innerHTML=edMusic?`♪ есть <a style="cursor:pointer;color:#c44" onclick="edMusic=null;updMS()">✕</a>`:''}
+function closeEditor(){document.getElementById('editor').classList.remove('show');}
+function updMS(){const s=document.getElementById('ed-ms');s.innerHTML=edMusic?`♪ есть <a style="cursor:pointer;color:#c44" onclick="edMusic=null;updMS()">✕</a>`:'';}
 function ef(cmd,val){document.execCommand(cmd,false,val||null);}
 function renderEB(){const ec=document.getElementById('ed-cv');ec.innerHTML='';edBlocks.forEach(b=>ec.appendChild(mkEB(b)));}
 function addTB(){const b={id:'b'+Date.now(),type:'text',x:40,y:40,w:320,html:'Текст...'};edBlocks.push(b);document.getElementById('ed-cv').appendChild(mkEB(b));}
 document.getElementById('ed-img').addEventListener('change',e=>{rdFile(e.target.files[0]);e.target.value='';});
 document.getElementById('ed-aud').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{edMusic=r.result;updMS();};r.readAsDataURL(f);e.target.value='';});
 function rdFile(file){if(!file)return;const r=new FileReader();r.onload=()=>{const b={id:'b'+Date.now(),type:'image',x:60,y:60,w:260,rot:0,src:r.result};edBlocks.push(b);document.getElementById('ed-cv').appendChild(mkEB(b));};r.readAsDataURL(file);}
+document.addEventListener('paste',e=>{
+  if(!document.getElementById('editor').classList.contains('show'))return;
+  const tgt=document.activeElement;
+  if(tgt&&(tgt.tagName==='TEXTAREA'||tgt.tagName==='INPUT'||tgt.isContentEditable))return;
+  const items=e.clipboardData&&e.clipboardData.items;
+  if(!items)return;
+  e.preventDefault();
+  for(const item of items){if(item.type.startsWith('image/')){rdFile(item.getAsFile());return;}}
+  const txt=e.clipboardData.getData('text/plain').trim();
+  if(!txt)return;
+  const b={id:'b'+Date.now(),type:'text',x:40,y:40,w:340,html:txt.replace(/\n/g,'<br>')};
+  edBlocks.push(b);document.getElementById('ed-cv').appendChild(mkEB(b));
+});
+const _edCw=document.getElementById('ed-cw');
+_edCw.addEventListener('dragover',e=>{if(!document.getElementById('editor').classList.contains('show'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';_edCw.style.outline='2px dashed rgba(201,168,76,.5)';});
+_edCw.addEventListener('dragleave',()=>_edCw.style.outline='');
+_edCw.addEventListener('drop',e=>{e.preventDefault();_edCw.style.outline='';if(!document.getElementById('editor').classList.contains('show'))return;const files=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));files.forEach(rdFile);});
 function mkEB(b){
   const el=document.createElement('div');el.className='eblk '+(b.type==='text'?'text':'image');
   el.style.left=b.x+'px';el.style.top=b.y+'px';el.dataset.id=b.id;
@@ -1124,8 +1642,6 @@ function doResize(handle,el,b,isTxt){
     document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
   });
 }
-
-/* реплики о персонаже (dialog_pages) */
 function renderDlgPages(){
   const list=document.getElementById('dlg-list');list.innerHTML='';
   if(!edDlgPages.length){list.innerHTML='<div style="font-family:var(--f-text);font-style:italic;font-size:12px;color:rgba(240,232,216,.22);padding:4px 0">Нет — будет стандартное.</div>';return;}
@@ -1143,8 +1659,6 @@ function renderDlgPages(){
   });
 }
 function addDlgPage(){edDlgPages.push('');renderDlgPages();const tas=document.querySelectorAll('#dlg-list .dp-t');if(tas.length)tas[tas.length-1].focus();}
-
-/* реакции после прочтения досье (dossier_reactions) */
 function renderDrPages(){
   const list=document.getElementById('dr-list');list.innerHTML='';
   if(!edDrPages.length){list.innerHTML='<div style="font-family:var(--f-text);font-style:italic;font-size:12px;color:rgba(240,232,216,.22);padding:4px 0">Нет — Делл промолчит.</div>';return;}
@@ -1162,7 +1676,6 @@ function renderDrPages(){
   });
 }
 function addDrPage(){edDrPages.push('');renderDrPages();const tas=document.querySelectorAll('#dr-list .dp-t');if(tas.length)tas[tas.length-1].focus();}
-
 async function saveDoc(){
   const name=document.getElementById('ed-name').value.trim();if(!name){alert('Введите имя.');return;}
   document.querySelectorAll('#ed-cv .eblk').forEach(el=>{const b=edBlocks.find(x=>x.id===el.dataset.id);if(b&&b.type==='text'){const ed=el.querySelector('.editable');if(ed)b.html=ed.innerHTML;}});
@@ -1175,157 +1688,188 @@ async function saveDoc(){
 }
 function esc(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-/* ─────────────────────────────────────────
-   SHELL GAME (три стакана)
-───────────────────────────────────────── */
-const SG={
-  ballPos:0, // 0-2
-  diff:0,    // 0=easy 1=medium 2=hard
-  phase:'idle', // idle|show|shuffle|guess|done
-  wins:0,
-  losses:0,
-  locked:false,
-  cupPos:[0,1,2], // logical cup at visual slot [0,1,2]
-  animQ:[],
-};
-
-const diffCfg=[
-  {swaps:4, speed:520, showTime:1200},   // easy
-  {swaps:8, speed:340, showTime:900},    // medium
-  {swaps:14,speed:190, showTime:600},    // hard
-];
-
-function sgSetDiff(d){
-  SG.diff=d;
-  document.querySelectorAll('.sg-d-btn').forEach(b=>{b.classList.toggle('on',parseInt(b.dataset.d)===d);});
-}
-
+/* ── SHELL GAME ── */
+const SG={ballPos:0,diff:0,phase:'idle',wins:0,losses:0,locked:false,cupPos:[0,1,2],animQ:[]};
+const diffCfg=[{swaps:4,speed:520,showTime:1200},{swaps:8,speed:340,showTime:900},{swaps:14,speed:190,showTime:600}];
+function sgSetDiff(d){SG.diff=d;document.querySelectorAll('.sg-d-btn').forEach(b=>{b.classList.toggle('on',parseInt(b.dataset.d)===d);});}
 function openShell(){
   document.getElementById('dialog-box').classList.remove('show');
   document.getElementById('choices').classList.remove('show');
   document.getElementById('shell-game').classList.add('show');
-  SG.phase='idle';
-  SG.ballPos=0;SG.cupPos=[0,1,2];
+  const cx=getCupX();CUP_X[0]=cx[0];CUP_X[1]=cx[1];CUP_X[2]=cx[2];
+  SG.phase='idle';SG.ballPos=0;SG.cupPos=[0,1,2];
   sgUpdateScore();
   sgMsg(diffCfg[SG.diff].speed<=300?'Уверен в себе. Начинаем.':'Выбери сложность и нажми на стакан.');
   sgRenderCups(true);
-  // short "show ball then start" sequence
   setTimeout(()=>sgStartRound(),600);
 }
 function closeShell(){
   document.getElementById('shell-game').classList.remove('show');
-  // Dell reaction
   if(SG.wins===0&&SG.losses===0){mainMenu();return;}
   const ratio=SG.wins/(SG.wins+SG.losses);
   const lines=ratio>=0.7?['Везучий.','Или наблюдательный.','Есть разница.']:
     ratio>=0.4?['Не плохо.','Мог бы лучше.','Я видел лучше.']:
     SG.losses>SG.wins?['Стакан — это метафора.','Иногда просто проигрываешь.','Ничего страшного.']:
     ['...','Ладно.'];
+  rel.gamesWon=SG.wins;rel.gamesLost=SG.losses;
   say(lines,mainMenu);
 }
-
 function sgStartRound(){
   if(SG.phase!=='idle')return;
   SG.phase='show';
-  SG.ballPos=Math.floor(Math.random()*3);
-  SG.cupPos=[0,1,2];
-  sgLiftCup(SG.ballPos,true);
-  sgMsg('Запоминай...');
+  visPos=[0,1,2];
+  SG.ballPos=Math.floor(Math.random()*3);SG.cupPos=[0,1,2];
+  sgLiftCup(SG.ballPos,true);sgMsg('Запоминай...');
   const cfg=diffCfg[SG.diff];
-  setTimeout(()=>{
-    sgLiftCup(SG.ballPos,false);
-    setTimeout(()=>sgDoShuffle(cfg),cfg.showTime);
-  },cfg.showTime);
+  setTimeout(()=>{sgLiftCup(SG.ballPos,false);setTimeout(()=>sgDoShuffle(cfg),cfg.showTime);},cfg.showTime);
 }
-
 function sgLiftCup(slot,up){
   const wrap=document.getElementById('cup'+slot);
   wrap.style.transform=up?'translateY(-55px)':'translateY(0)';
-  // show/hide ball
-  const ball=wrap.querySelector('.sg-ball');
-  ball.style.opacity=up?'1':'0';
+  wrap.querySelector('.sg-ball').style.opacity=up?'1':'0';
 }
-
 function sgDoShuffle(cfg){
-  SG.phase='shuffle';
-  sgMsg('Следи...');
-  setCupsLocked(true);
-  const swaps=cfg.swaps;
-  let done=0;
+  SG.phase='shuffle';sgMsg('Следи...');setCupsLocked(true);
+  const swaps=cfg.swaps;let done=0;
   function nextSwap(){
     if(done>=swaps){SG.phase='guess';setCupsLocked(false);sgMsg('Где шар?');return;}
-    // pick two random distinct slots
-    let a=Math.floor(Math.random()*3),b;
-    do{b=Math.floor(Math.random()*3);}while(b===a);
+    let a=Math.floor(Math.random()*3),b;do{b=Math.floor(Math.random()*3);}while(b===a);
     sgAnimSwap(a,b,cfg.speed,()=>{done++;nextSwap();});
   }
   nextSwap();
 }
-
-// positions of cup DOM elements (left px) — 3 cups of 100px in 460px container, gap ~80px
+function getCupX(){const w=document.getElementById('sg-cups')?.offsetWidth||460;const cw=Math.min(100,w/4.6);const gap=(w-cw*3)/2;return[0,cw+gap,cw*2+gap*2];}
 const CUP_X=[0,180,360];
+let visPos=[0,1,2];
 function sgAnimSwap(sA,sB,dur,cb){
-  const wA=document.getElementById('cup'+sA);
-  const wB=document.getElementById('cup'+sB);
-  // current visual x
-  const xA=parseInt(wA.style.left||CUP_X[sA]);
-  const xB=parseInt(wB.style.left||CUP_X[sB]);
-  // animate with css transition
-  wA.style.transition=`left ${dur}ms ease`;
-  wB.style.transition=`left ${dur}ms ease`;
-  wA.style.left=xB+'px';
-  wB.style.left=xA+'px';
-  // track logical ball: if ball was under sA, now under sB and vice versa
-  if(SG.ballPos===sA) SG.ballPos=sB;
-  else if(SG.ballPos===sB) SG.ballPos=sA;
-  // swap cupPos logical
-  [SG.cupPos[sA],SG.cupPos[sB]]=[SG.cupPos[sB],SG.cupPos[sA]];
+  const domA=visPos.indexOf(sA);const domB=visPos.indexOf(sB);
+  const wA=document.getElementById('cup'+domA);const wB=document.getElementById('cup'+domB);
+  const xA=parseInt(wA.style.left||CUP_X[sA]);const xB=parseInt(wB.style.left||CUP_X[sB]);
+  wA.style.transition=`left ${dur}ms ease`;wB.style.transition=`left ${dur}ms ease`;
+  wA.style.left=xB+'px';wB.style.left=xA+'px';
+  visPos[domA]=sB;visPos[domB]=sA;
   setTimeout(cb,dur+40);
 }
-
-function sgGuess(slot){
+function sgGuess(domSlot){
   if(SG.phase!=='guess'||SG.locked)return;
-  setCupsLocked(true);
-  SG.phase='done';
-  // reveal all
-  for(let i=0;i<3;i++){
-    if(i===SG.ballPos)sgLiftCup(i,true);
-  }
-  if(slot===SG.ballPos){
-    SG.wins++;
-    sgMsg('Угадал. 🎯');
-    setTimeout(()=>sgReset('win'),1400);
-  } else {
-    SG.losses++;
-    sgMsg('Нет. Шар там.');
-    setTimeout(()=>sgReset('loss'),1600);
-  }
+  setCupsLocked(true);SG.phase='done';
+  sgLiftCup(SG.ballPos,true);
+  if(domSlot===SG.ballPos){SG.wins++;sgMsg('Угадал. 🎯');setTimeout(()=>sgReset('win'),1400);}
+  else{SG.losses++;sgMsg('Нет. Шар там.');setTimeout(()=>sgReset('loss'),1600);}
   sgUpdateScore();
 }
-
 function sgReset(result){
   for(let i=0;i<3;i++)sgLiftCup(i,false);
-  document.querySelectorAll('.sg-cup-wrap').forEach((w,i)=>{
-    w.style.transition='none';w.style.left=CUP_X[i]+'px';
-  });
-  SG.ballPos=0;SG.cupPos=[0,1,2];SG.phase='idle';
-  setCupsLocked(false);
+  document.querySelectorAll('.sg-cup-wrap').forEach((w,i)=>{w.style.transition='none';w.style.left=CUP_X[i]+'px';});
+  visPos=[0,1,2];SG.ballPos=0;SG.cupPos=[0,1,2];SG.phase='idle';setCupsLocked(false);
   const msgs=result==='win'?['Снова?','Ещё раз. Посмотрим.']:['Ещё раз.','Везение не вечно.'];
-  sgMsg(msgs[Math.floor(Math.random()*msgs.length)]);
-  setTimeout(()=>sgStartRound(),900);
+  sgMsg(pick(msgs));setTimeout(()=>sgStartRound(),900);
 }
-
-function setCupsLocked(v){
-  SG.locked=v;
-  document.querySelectorAll('.sg-cup-wrap').forEach(w=>w.classList.toggle('locked',v));
-}
+function setCupsLocked(v){SG.locked=v;document.querySelectorAll('.sg-cup-wrap').forEach(w=>w.classList.toggle('locked',v));}
 function sgMsg(t){document.getElementById('sg-msg').textContent=t;}
 function sgUpdateScore(){document.getElementById('sg-score').textContent=`ПОБЕДЫ: ${SG.wins} / ПОРАЖЕНИЯ: ${SG.losses}`;}
-function sgRenderCups(init){
-  document.querySelectorAll('.sg-cup-wrap').forEach((w,i)=>{
-    if(init){w.style.left=CUP_X[i]+'px';w.style.transition='none';}
-    w.querySelector('.sg-ball').style.opacity='0';
-    w.style.transform='translateY(0)';
+function sgRenderCups(init){document.querySelectorAll('.sg-cup-wrap').forEach((w,i)=>{if(init){w.style.left=CUP_X[i]+'px';w.style.transition='none';}w.querySelector('.sg-ball').style.opacity='0';w.style.transform='translateY(0)';});}
+
+/* ── CATALOG ── */
+let cpCat=CATS[0];
+const _catalogReactions=[
+  ['Каталог открыт для всех.','Я об этом знаю.','...','Просто слежу, кто смотрит.'],
+  ['Используешь справочник.','Разумно.','Там точнее, чем в моих словах.'],
+  ['...','Изучаешь самостоятельно.','Мне нравится такой подход.'],
+  ['Хочешь знать без посредников.','Понимаю.','Я и сам иногда предпочитаю тишину.'],
+];
+async function openCatalog(){
+  const catalogOpen=()=>{
+    loadDB().then(()=>{
+      const panel=document.getElementById('catalog-panel');
+      panel.classList.add('show');
+      _updateCpAuth();renderCpTabs();renderCpBody();
+    });
+  };
+  if(!document.getElementById('choices').classList.contains('show')&&
+     !document.getElementById('dialog-box').classList.contains('show')){
+    catalogOpen();return;
+  }
+  document.getElementById('choices').classList.remove('show');
+  say(pick(_catalogReactions),catalogOpen);
+}
+function closeCatalog(){
+  document.getElementById('catalog-panel').classList.remove('show');
+  const pool=['Вернулся.','Долго смотрел.','Нашёл что искал?','Каталог — это не то же самое, что знать людей.','...','Что-нибудь налить?'];
+  say(pick(pool),mainMenu);
+}
+
+/* ── CLICK REACTIONS ── */
+function _choicesActive(){return document.getElementById('choices').classList.contains('show');}
+function clickBg(){
+  if(_choicesActive())return;
+  const pool=[
+    ['Бар.','Стены держатся. Полки — тоже.','Всё что на них стоит — только лучшее.','Другого здесь не бывало.'],
+    ['Видишь эти бутылки?','Каждая — до краёв.','Не держу полупустых. Это принцип.'],
+    ['Виски здесь один сорт — хороший.','Если хочешь дешевле — знаешь, где дверь.'],
+    ['Это место выглядит просто.','Оно и есть простое.','Только выпивка сложная.'],
+    ['Каждая бутылка на своём месте.','Я знаю, что где стоит.','С закрытыми глазами.'],
+    ['Бар живёт в тишине.','Я слышу каждый звук.','Это не привычка.','Это — характер места.'],
+  ];
+  say(pick(pool),mainMenu);
+}
+function clickDell(){
+  if(_choicesActive())return;
+  const pool_low=[['Что-то не так?'],['Слушаю.'],['...','Могу налить, если нужно.'],['Не трогаю пока не спросят.','Жду.']];
+  const pool_mid=[['Я здесь.','Никуда не ухожу.'],['...','Да.'],['Что-то хочешь сказать — говори.'],['Слушаю.','Всегда слушаю.'],['...','Налить?']];
+  const pool_hi=[['...','Рад видеть.'],['Ты снова здесь.','Хорошо.'],['...','Налить?'],['Приходи чаще.','Не обязательно с поводом.'],['Я ждал.','...','Не скажу сколько.']];
+  const pool=tier()===0?pool_low:tier()<3?pool_mid:pool_hi;
+  say(pick(pool),mainMenu);
+}
+
+function _updateCpAuth(){
+  const form=document.getElementById('cp-auth-form');
+  const userLbl=document.getElementById('cp-auth-user');
+  const outBtn=document.getElementById('cp-out-btn');
+  if(authUser){form.style.display='none';userLbl.style.display='';userLbl.textContent=authUser.split('@')[0].toUpperCase();outBtn.style.display='';}
+  else{form.style.display='flex';userLbl.style.display='none';outBtn.style.display='none';document.getElementById('cp-auth-err').textContent='';}
+}
+async function cpLogin(){
+  const em=document.getElementById('cp-em').value.trim();
+  const pw=document.getElementById('cp-pw').value;
+  const err=document.getElementById('cp-auth-err');err.textContent='...';
+  const{error}=await SB.auth.signInWithPassword({email:em,password:pw});
+  if(error){err.textContent='Неверные данные.';return;}
+  authUser=em;err.textContent='';document.getElementById('cp-pw').value='';
+  _updateCpAuth();renderCpBody();
+}
+async function cpLogout(){await SB.auth.signOut();authUser=null;_updateCpAuth();renderCpBody();}
+document.getElementById('cp-pw').addEventListener('keydown',e=>{if(e.key==='Enter')cpLogin();});
+function renderCpTabs(){
+  const tabs=document.getElementById('cp-tabs');tabs.innerHTML='';
+  CATS.forEach(c=>{
+    const t=document.createElement('div');t.className='cp-tab'+(c===cpCat?' on':'');
+    t.textContent=c;t.onclick=()=>{cpCat=c;document.querySelectorAll('.cp-tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');renderCpBody();};
+    tabs.appendChild(t);
+  });
+}
+function renderCpBody(){
+  const body=document.getElementById('cp-body');body.innerHTML='';
+  const list=DB[cpCat]||[];
+  if(authUser){
+    const nb=document.createElement('button');
+    nb.style.cssText='grid-column:1/-1;padding:10px 18px;font-family:var(--f-title);font-size:8.5px;letter-spacing:2px;cursor:pointer;border:1px solid rgba(201,168,76,.2);background:transparent;color:rgba(201,168,76,.6);transition:all .14s;text-align:left;width:100%;';
+    nb.textContent='+ НОВАЯ ЗАПИСЬ — '+cpCat;
+    nb.onmouseover=()=>{nb.style.background='rgba(201,168,76,.06)';nb.style.color='var(--gold)';};
+    nb.onmouseout=()=>{nb.style.background='transparent';nb.style.color='rgba(201,168,76,.6)';};
+    nb.onclick=()=>{closeCatalog();openAdmin();apCat=cpCat;renderAP();openEditor(null);};
+    body.appendChild(nb);
+  }
+  if(!list.length){const e=document.createElement('div');e.id='cp-empty';e.textContent='Раздел пуст.';body.appendChild(e);return;}
+  list.forEach(d=>{
+    const card=document.createElement('div');card.className='cp-card';
+    card.innerHTML=`<div class="cp-card-name">${esc(d.name)}</div><div class="cp-card-cat">${esc(d.category)}</div><div class="cp-card-btns"><button class="cp-cb v">ПРОСМОТР</button>${authUser?'<button class="cp-cb e">РЕДАКТ.</button><button class="cp-cb d">УДАЛИТЬ</button>':''}</div>`;
+    card.querySelector('.cp-cb.v').onclick=()=>openDossier(d,null);
+    if(authUser){
+      card.querySelector('.cp-cb.e').onclick=()=>{closeCatalog();apCat=cpCat;openAdmin();openEditor(d);};
+      card.querySelector('.cp-cb.d').onclick=()=>delDoc(d).then(()=>{loadDB().then(()=>renderCpBody());});
+    }
+    body.appendChild(card);
   });
 }
 
@@ -1342,6 +1886,7 @@ document.addEventListener('keydown',e=>{
     if(document.getElementById('editor').classList.contains('show'))closeEditor();
     else if(document.getElementById('dossier-view').classList.contains('show'))closeDossier();
     else if(document.getElementById('shell-game').classList.contains('show'))closeShell();
+    else if(document.getElementById('catalog-panel').classList.contains('show'))closeCatalog();
     else if(document.getElementById('admin-panel').classList.contains('show'))closeAdmin();
     else if(document.getElementById('login-panel').classList.contains('show'))cancelLogin();
   }
